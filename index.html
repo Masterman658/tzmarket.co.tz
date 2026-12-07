@@ -62,6 +62,13 @@
           <button type="button" class="stepper-btn" id="plusStake" aria-label="Increase stake">+</button>
         </div>
 
+        <div class="preset-row" id="presetRow" aria-label="Quick stake presets">
+          <button type="button" class="preset-btn" data-stake="5">$5</button>
+          <button type="button" class="preset-btn" data-stake="10">$10</button>
+          <button type="button" class="preset-btn" data-stake="25">$25</button>
+          <button type="button" class="preset-btn" data-stake="50">$50</button>
+        </div>
+
         <div class="two-col">
           <div class="metric-box">
             <span class="field-label">TARGET PROFIT</span>
@@ -109,7 +116,14 @@
 
     <section id="positionsView" class="view">
       <div class="info-card">
-        <h3>Demo Trade Positions</h3>
+        <div class="positions-head">
+          <h3>Demo Trade Positions</h3>
+          <div class="filter-pills" id="filterPills">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="win">Wins</button>
+            <button type="button" class="filter-pill" data-filter="loss">Losses</button>
+          </div>
+        </div>
         <ul id="positionsList" class="positions-list"></ul>
       </div>
     </section>
@@ -136,6 +150,10 @@
           <option value="1.95">1.95x (95% return)</option>
         </select>
       </label>
+      <label class="toggle-line">
+        <span>Sound Alerts on Demo Settlement</span>
+        <input type="checkbox" id="soundToggle" checked />
+      </label>
       <button type="button" class="deposit-btn full" id="resetDemoBtn">Reset Virtual Balance ($1,000)</button>
       <p class="disclaimer">Educational simulation only. No real money or financial advice.</p>
     </div>
@@ -143,8 +161,8 @@
 
   <script src="script.js"></script>
 </body>
-          </html>
-          :root {
+</html>
+:root {
   --bg-main: #061c17;
   --bg-surface: #0c2922;
   --bg-card: #10352c;
@@ -252,7 +270,7 @@ body {
 
 .deposit-btn.full {
   width: 100%;
-  margin-top: 0.5rem;
+  margin-top: 0.35rem;
   padding: 0.6rem;
 }
 
@@ -464,6 +482,30 @@ body {
   outline: none;
 }
 
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.preset-btn {
+  background: var(--bg-surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preset-btn:hover,
+.preset-btn.active {
+  color: var(--text);
+  border-color: var(--green-bright);
+  background: rgba(34, 197, 94, 0.12);
+}
+
 .green-text {
   color: var(--green-bright);
 }
@@ -575,6 +617,34 @@ input:checked + .slider::before {
   padding: 1rem;
 }
 
+.positions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-pills {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.filter-pill {
+  background: var(--bg-card);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.filter-pill.active {
+  color: var(--text);
+  border-color: var(--green-bright);
+}
+
 .muted {
   color: var(--muted);
   font-size: 0.82rem;
@@ -677,14 +747,24 @@ input:checked + .slider::before {
   color: var(--muted);
 }
 
+.toggle-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
 .disclaimer {
   font-size: 0.72rem;
   color: var(--muted);
 }
 let balance = 1000;
 let activeContract = "Even/Odd";
+let activeFilter = "all";
 let mode = "Manual";
 let payoutMultiplier = 1.9;
+let soundEnabled = true;
 let currentPrice = 1.0902;
 let ticks = [];
 let digitCounts = Array(9).fill(0);
@@ -697,6 +777,7 @@ const settingsBtn = document.getElementById("settingsBtn");
 const settingsModal = document.getElementById("settingsModal");
 const closeSettingsBtn = document.getElementById("closeSettingsBtn");
 const payoutSelect = document.getElementById("payoutSelect");
+const soundToggle = document.getElementById("soundToggle");
 const resetDemoBtn = document.getElementById("resetDemoBtn");
 
 const contractTabs = document.getElementById("contractTabs");
@@ -709,6 +790,7 @@ const manualModeBtn = document.getElementById("manualModeBtn");
 const botModeBtn = document.getElementById("botModeBtn");
 const minusStake = document.getElementById("minusStake");
 const plusStake = document.getElementById("plusStake");
+const presetRow = document.getElementById("presetRow");
 const baseStakeInput = document.getElementById("baseStakeInput");
 const targetProfitInput = document.getElementById("targetProfitInput");
 const stopLossInput = document.getElementById("stopLossInput");
@@ -718,6 +800,7 @@ const secondaryActionBtn = document.getElementById("secondaryActionBtn");
 const statusLine = document.getElementById("statusLine");
 
 const scannerStats = document.getElementById("scannerStats");
+const filterPills = document.getElementById("filterPills");
 const positionsList = document.getElementById("positionsList");
 const navItems = document.querySelectorAll(".nav-item");
 const views = document.querySelectorAll(".view");
@@ -727,6 +810,26 @@ function formatMoney(val) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   })}`;
+}
+
+function playBeep(won) {
+  if (!soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const audioCtx = new AudioCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = won ? 660 : 280;
+    gain.gain.value = 0.06;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.14);
+  } catch {
+    // Ignore audio errors on restricted devices
+  }
 }
 
 function updateBalance() {
@@ -743,10 +846,20 @@ function updateActionLabels() {
   } else if (activeContract === "Matches") {
     primaryActionBtn.textContent = "Matches 5";
     secondaryActionBtn.textContent = "Differs 5";
+  } else if (activeContract === "Higher/Lower") {
+    primaryActionBtn.textContent = "Higher";
+    secondaryActionBtn.textContent = "Lower";
   } else {
     primaryActionBtn.textContent = "Rise";
     secondaryActionBtn.textContent = "Fall";
   }
+}
+
+function syncPresetHighlights() {
+  const val = Number(baseStakeInput.value);
+  presetRow.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.dataset.stake) === val);
+  });
 }
 
 function renderDigitStrip() {
@@ -809,7 +922,14 @@ function drawChart() {
 }
 
 function pushSimulatedTick() {
-  const delta = (Math.random() - 0.5) * 0.0014;
+  const volatilityFactor =
+    marketSelect.value === "Volatility 100"
+      ? 0.0014
+      : marketSelect.value === "Volatility 75"
+      ? 0.001
+      : 0.0007;
+
+  const delta = (Math.random() - 0.5) * volatilityFactor;
   currentPrice = Math.max(0.5, Number((currentPrice + delta).toFixed(4)));
   ticks.push(currentPrice);
   if (ticks.length > 70) ticks.shift();
@@ -839,7 +959,7 @@ function evaluateTrade(choice) {
 }
 
 function placeDemoOrder(choice) {
-  let stake = Math.max(1, Number(baseStakeInput.value) || 10);
+  const stake = Math.max(1, Number(baseStakeInput.value) || 10);
   if (stake > balance) {
     statusLine.textContent = "Insufficient virtual balance. Tap + Demo Top-Up.";
     return;
@@ -849,6 +969,7 @@ function placeDemoOrder(choice) {
   const net = won ? Number((stake * (payoutMultiplier - 1)).toFixed(2)) : -stake;
   balance = Math.max(0, Number((balance + net).toFixed(2)));
   updateBalance();
+  playBeep(won);
 
   const label = choice === "primary" ? primaryActionBtn.textContent : secondaryActionBtn.textContent;
   positions.unshift({
@@ -856,7 +977,7 @@ function placeDemoOrder(choice) {
     contract: `${activeContract} (${label})`,
     stake,
     net,
-    time: new Date().toLocaleTimeString()
+    won
   });
   renderPositions();
 
@@ -866,7 +987,10 @@ function placeDemoOrder(choice) {
 
   if (!won && martingaleToggle.checked) {
     const nextStake = Math.min(balance || stake * 2, stake * 2);
-    if (nextStake >= 1) baseStakeInput.value = nextStake;
+    if (nextStake >= 1) {
+      baseStakeInput.value = nextStake;
+      syncPresetHighlights();
+    }
   }
 }
 
@@ -883,12 +1007,18 @@ function renderScanner() {
 }
 
 function renderPositions() {
-  if (!positions.length) {
-    positionsList.innerHTML = `<li class="muted">No demo trades placed yet.</li>`;
+  const filtered = positions.filter((p) => {
+    if (activeFilter === "win") return p.won;
+    if (activeFilter === "loss") return !p.won;
+    return true;
+  });
+
+  if (!filtered.length) {
+    positionsList.innerHTML = `<li class="muted">No matching demo trades to display.</li>`;
     return;
   }
-  positionsList.innerHTML = positions
-    .slice(0, 15)
+  positionsList.innerHTML = filtered
+    .slice(0, 20)
     .map(
       (p) => `
       <li class="position-row">
@@ -932,6 +1062,25 @@ contractTabs.addEventListener("click", (e) => {
   updateActionLabels();
 });
 
+presetRow.addEventListener("click", (e) => {
+  const btn = e.target.closest(".preset-btn");
+  if (!btn) return;
+  baseStakeInput.value = Number(btn.dataset.stake);
+  syncPresetHighlights();
+});
+
+baseStakeInput.addEventListener("input", syncPresetHighlights);
+
+filterPills.addEventListener("click", (e) => {
+  const pill = e.target.closest(".filter-pill");
+  if (!pill) return;
+  activeFilter = pill.dataset.filter;
+  filterPills.querySelectorAll(".filter-pill").forEach((el) => {
+    el.classList.toggle("active", el === pill);
+  });
+  renderPositions();
+});
+
 manualModeBtn.addEventListener("click", () => {
   mode = "Manual";
   manualModeBtn.classList.add("active");
@@ -950,10 +1099,12 @@ botModeBtn.addEventListener("click", () => {
 
 minusStake.addEventListener("click", () => {
   baseStakeInput.value = Math.max(1, (Number(baseStakeInput.value) || 10) - 1);
+  syncPresetHighlights();
 });
 
 plusStake.addEventListener("click", () => {
   baseStakeInput.value = (Number(baseStakeInput.value) || 10) + 1;
+  syncPresetHighlights();
 });
 
 primaryActionBtn.addEventListener("click", () => placeDemoOrder("primary"));
@@ -977,6 +1128,10 @@ payoutSelect.addEventListener("change", (e) => {
   payoutMultiplier = Number(e.target.value) || 1.9;
 });
 
+soundToggle.addEventListener("change", (e) => {
+  soundEnabled = e.target.checked;
+});
+
 resetDemoBtn.addEventListener("click", () => {
   balance = 1000;
   positions = [];
@@ -997,6 +1152,7 @@ navItems.forEach((btn) => {
 for (let i = 0; i < 35; i++) pushSimulatedTick();
 updateBalance();
 updateActionLabels();
+syncPresetHighlights();
 renderPositions();
 setInterval(pushSimulatedTick, 1200);
   
