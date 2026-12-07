@@ -3,613 +3,504 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TZ Market — Online Marketplace for Tanzania</title>
+  <title>TZ Market — Live Chart &amp; Binary Demo</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#" class="brand">
-        <span class="brand-mark">TZ</span>
-        <span class="brand-text">Market</span>
-      </a>
-
-      <div class="search-box">
-        <input
-          type="text"
-          id="searchInput"
-          placeholder="Search items, sellers, or cities (e.g., Dar, Arusha)..."
-          aria-label="Search marketplace"
-        />
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="badge">DEMO</span>
+        <strong>TZ Market</strong>
       </div>
-
-      <a href="#list-item" class="btn btn-primary">Sell on TZ Market</a>
+      <div class="wallet">
+        <span>Virtual Balance:</span>
+        <strong id="balanceDisplay">$1,000.00</strong>
+        <button type="button" id="openSettingsBtn" class="btn-ghost">Settings</button>
+        <button type="button" id="resetBtn" class="btn-ghost">Reset</button>
+      </div>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="container hero-inner">
-      <h1>Buy &amp; Sell Across Tanzania</h1>
-      <p>Discover local products, everyday essentials, and trusted sellers on <strong>tzmarket.co.tz</strong>.</p>
-      <div class="category-bar" id="categoryBar">
-        <button class="chip active" data-category="All">All</button>
-        <button class="chip" data-category="Electronics">Electronics</button>
-        <button class="chip" data-category="Groceries &amp; Farm">Groceries &amp; Farm</button>
-        <button class="chip" data-category="Fashion">Fashion</button>
-        <button class="chip" data-category="Home &amp; Living">Home &amp; Living</button>
+  <main class="container main-grid">
+    <section class="chart-card">
+      <div class="chart-header">
+        <div>
+          <label for="assetSelect" class="sr-only">Select Asset</label>
+          <select id="assetSelect" class="select">
+            <option value="bitcoin">BTC / USD (Bitcoin)</option>
+            <option value="ethereum">ETH / USD (Ethereum)</option>
+            <option value="solana">SOL / USD (Solana)</option>
+          </select>
+          <span id="livePrice" class="live-price">Loading...</span>
+        </div>
+        <span id="feedStatus" class="status-pill">Connecting...</span>
       </div>
-    </div>
-  </section>
 
-  <main class="container main-content">
-    <div class="section-head">
-      <h2 id="resultsHeading">Featured Listings</h2>
-      <span id="resultsCount" class="results-count"></span>
-    </div>
+      <canvas id="priceChart" width="700" height="300"></canvas>
+      <p class="disclaimer">
+        Educational simulation only. Virtual credits only—no real money deposits, withdrawals, or financial advice.
+      </p>
+    </section>
 
-    <div id="listingsGrid" class="listings-grid"></div>
+    <aside class="trade-card">
+      <h2>Place Practice Trade</h2>
+
+      <label class="field">
+        <span>Stake (Virtual USD)</span>
+        <input type="number" id="stakeInput" min="1" step="1" value="50" />
+      </label>
+
+      <label class="field">
+        <span>Expiry (Seconds)</span>
+        <select id="expirySelect" class="select">
+          <option value="15">15s</option>
+          <option value="30" selected>30s</option>
+          <option value="60">60s</option>
+        </select>
+      </label>
+
+      <p class="payout-info">
+        Demo Payout: <strong id="payoutLabel">80%</strong> (Return: <span id="potentialReturn">$90.00</span>)
+      </p>
+
+      <div class="action-row">
+        <button type="button" id="upBtn" class="btn btn-up">HIGHER ▲</button>
+        <button type="button" id="downBtn" class="btn btn-down">LOWER ▼</button>
+      </div>
+
+      <div id="feedbackMsg" class="feedback" aria-live="polite"></div>
+
+      <h3 class="history-title">Recent Demo Trades</h3>
+      <ul id="historyList" class="history-list"></ul>
+    </aside>
   </main>
 
-  <section id="list-item" class="sell-cta">
-    <div class="container sell-cta-inner">
-      <div>
-        <h2>Have products to sell in Tanzania?</h2>
-        <p>Reach buyers in Dar es Salaam, Arusha, Mwanza, Dodoma, Zanzibar, and beyond.</p>
+  <!-- Simulation Settings Panel -->
+  <aside class="settings-drawer" id="settingsDrawer" aria-label="Simulation Settings" hidden>
+    <div class="settings-box">
+      <div class="settings-head">
+        <h3>Demo Simulation Settings</h3>
+        <button type="button" id="closeSettingsBtn" class="btn-ghost" aria-label="Close settings">&times;</button>
       </div>
-      <button type="button" class="btn btn-secondary" id="openSellModal">Start Selling</button>
-    </div>
-  </section>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> TZ Market (tzmarket.co.tz). All rights reserved.</p>
-      <p class="footer-note">Built for Tanzania buyers &amp; sellers.</p>
-    </div>
-  </footer>
+      <label class="field">
+        <span>Settlement Mode (Demo Testing)</span>
+        <select id="modeSelect" class="select">
+          <option value="market" selected>Market-Driven (Price Based)</option>
+          <option value="force-win">Test Mode: Simulate Win</option>
+          <option value="force-loss">Test Mode: Simulate Loss</option>
+        </select>
+      </label>
 
-  <div class="modal-backdrop" id="modalBackdrop" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button type="button" class="modal-close" id="closeModal" aria-label="Close modal">&times;</button>
-      <h3 id="modalTitle">Contact Seller</h3>
-      <p id="modalSubtitle" class="modal-subtitle"></p>
-      <form id="inquiryForm" class="modal-form">
-        <label>
-          Your Name
-          <input type="text" id="buyerName" required placeholder="e.g., Amina Hassan" />
-        </label>
-        <label>
-          Phone or WhatsApp Number
-          <input type="tel" id="buyerPhone" required placeholder="e.g., +255 7XX XXX XXX" />
-        </label>
-        <label>
-          Message
-          <textarea id="buyerMessage" rows="3" placeholder="Hi, is this still available?"></textarea>
-        </label>
-        <button type="submit" class="btn btn-primary full-width">Send Inquiry</button>
-      </form>
-      <p id="formFeedback" class="form-feedback" hidden></p>
-    </div>
-  </div>
+      <label class="field">
+        <span>Demo Payout Rate (%)</span>
+        <input type="number" id="payoutInput" min="10" max="95" step="5" value="80" />
+      </label>
 
-  <script src="script.js"></script>
-</body>
-</html>
+      <label class="field">
+        <span>Set Virtual Balance ($)</span>
+        <div class="inline-row">
+          <input type="number" id="customBalanceInput" min="10" step="10" value="1000" />
+          <button type="button" id="applyBalanceBtn" class="btn-ghost">Apply</button>
+        </div>
+      </label>
+
+      <p class="disclaimer">
+        Changes affect only this local browser simulation and virtual credits.
+      </p>
+    </div>
+  </aside>
 :root {
-  --bg: #f7f8fa;
-  --surface: #ffffff;
-  --text: #16181d;
-  --muted: #5c6370;
-  --primary: #0f766e;
-  --primary-hover: #115e59;
-  --accent: #eab308;
-  --border: #e5e7eb;
-  --radius: 12px;
-  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --bg: #0b1017;
+  --card: #131b26;
+  --border: #243042;
+  --text: #e6edf5;
+  --muted: #93a4b8;
+  --up: #16a34a;
+  --down: #dc2626;
+  --accent: #38bdf8;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
 }
 
-.container {
-  width: min(1120px, 92%);
-  margin: 0 auto;
+.container { width: min(1100px, 92%); margin: 0 auto; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);
 }
 
-.site-header {
-  background: var(--surface);
+.topbar {
+  background: var(--card);
   border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  padding: 0.9rem 0;
 }
 
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 0;
-  flex-wrap: wrap;
+.topbar-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  text-decoration: none;
+.brand { display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; }
+
+.badge {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.wallet { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; flex-wrap: wrap; }
+
+.btn-ghost {
+  background: transparent;
   color: var(--text);
-  font-weight: 800;
-  font-size: 1.25rem;
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
 }
 
-.brand-mark {
-  background: var(--primary);
-  color: #fff;
-  padding: 0.2rem 0.55rem;
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 1.25rem;
+  padding: 1.5rem 0 2.5rem;
+}
+
+@media (max-width: 820px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+
+.chart-card, .trade-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem;
+}
+
+.chart-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; flex-wrap: wrap;
+}
+
+.select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+.live-price { font-size: 1.25rem; font-weight: 700; margin-left: 0.6rem; }
+
+.status-pill {
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+}
+
+canvas { width: 100%; height: 280px; background: var(--bg); border-radius: 8px; display: block; }
+
+.disclaimer { font-size: 0.78rem; color: var(--muted); margin-top: 0.75rem; }
+
+.trade-card h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+
+.field { display: grid; gap: 0.35rem; margin-bottom: 0.9rem; font-size: 0.88rem; color: var(--muted); }
+
+.field input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.7rem;
   border-radius: 8px;
   font-size: 0.95rem;
 }
 
-.search-box {
-  flex: 1 1 260px;
-  max-width: 460px;
-}
+.inline-row { display: flex; gap: 0.5rem; }
+.inline-row input { flex: 1; }
 
-.search-box input {
-  width: 100%;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.95rem;
-  background: var(--bg);
-}
+.payout-info { font-size: 0.88rem; color: var(--muted); margin-bottom: 1rem; }
 
-.search-box input:focus {
-  outline: 2px solid var(--primary);
-  background: var(--surface);
-}
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.65rem 1.15rem;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.92rem;
-  text-decoration: none;
-  border: none;
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.1s ease;
+  border: none; padding: 0.75rem; border-radius: 8px; color: #fff; font-weight: 700; cursor: pointer;
 }
 
-.btn:active {
-  transform: scale(0.98);
+.btn-up { background: var(--up); }
+.btn-down { background: var(--down); }
+
+.feedback { margin-top: 0.75rem; font-size: 0.88rem; min-height: 1.2rem; color: var(--accent); }
+
+.history-title { font-size: 0.95rem; margin: 1.1rem 0 0.5rem; }
+
+.history-list { list-style: none; display: grid; gap: 0.45rem; font-size: 0.84rem; max-height: 180px; overflow-y: auto; }
+
+.history-item {
+  display: flex; justify-content: space-between; background: var(--bg); padding: 0.45rem 0.65rem; border-radius: 6px;
 }
 
-.btn-primary {
-  background: var(--primary);
-  color: #fff;
-}
+.win { color: #4ade80; font-weight: 600; }
+.loss { color: #f87171; font-weight: 600; }
 
-.btn-primary:hover {
-  background: var(--primary-hover);
-}
-
-.btn-secondary {
-  background: var(--accent);
-  color: #16181d;
-}
-
-.btn-outline {
-  background: transparent;
-  color: var(--primary);
-  border: 1px solid var(--primary);
-  padding: 0.5rem 0.9rem;
-  font-size: 0.85rem;
-}
-
-.btn-outline:hover {
-  background: var(--primary);
-  color: #fff;
-}
-
-.full-width {
-  width: 100%;
-}
-
-.hero {
-  background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
-  color: #fff;
-  padding: 2.75rem 0;
-}
-
-.hero h1 {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  margin-bottom: 0.5rem;
-}
-
-.hero p {
-  color: rgba(255, 255, 255, 0.9);
-  max-width: 600px;
-}
-
-.category-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-}
-
-.chip {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  padding: 0.45rem 0.95rem;
-  border-radius: 999px;
-  font-size: 0.88rem;
-  cursor: pointer;
-}
-
-.chip.active,
-.chip:hover {
-  background: #fff;
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.main-content {
-  padding: 2.25rem 0 3rem;
-}
-
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 1.25rem;
-  gap: 1rem;
-}
-
-.results-count {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.listings-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 1.25rem;
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.15rem;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.9rem;
-}
-
-.card-tag {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--primary);
-  background: #e6f4f1;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  margin-bottom: 0.45rem;
-}
-
-.card-title {
-  font-size: 1.05rem;
-  margin-bottom: 0.25rem;
-}
-
-.card-location {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
-}
-
-.price {
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.sell-cta {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding: 2rem 0;
-}
-
-.sell-cta-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.sell-cta p {
-  color: var(--muted);
-  margin-top: 0.25rem;
-}
-
-.site-footer {
-  background: #111318;
-  color: #cbd5e1;
-  padding: 1.5rem 0;
-  font-size: 0.88rem;
-}
-
-.footer-inner {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.modal-backdrop {
+/* Settings Drawer */
+.settings-drawer {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  z-index: 50;
+  background: rgba(2, 6, 12, 0.7);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 40;
 }
 
-.modal-backdrop[hidden] {
-  display: none;
+.settings-drawer[hidden] { display: none; }
+
+.settings-box {
+  width: min(360px, 92vw);
+  height: 100%;
+  background: var(--card);
+  border-left: 1px solid var(--border);
+  padding: 1.25rem;
+  overflow-y: auto;
 }
 
-.modal {
-  background: var(--surface);
-  border-radius: var(--radius);
-  width: min(440px, 100%);
-  padding: 1.5rem;
-  position: relative;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+.settings-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem;
 }
 
-.modal-close {
-  position: absolute;
-  top: 0.85rem;
-  right: 1rem;
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: var(--muted);
+.settings-head h3 { font-size: 1.05rem; }
+  const INITIAL_BALANCE = 1000;
+
+let payoutRate = 0.8;
+let settlementMode = "market";
+let balance = INITIAL_BALANCE;
+let asset = "bitcoin";
+let prices = [];
+let currentPrice = null;
+
+const balanceDisplay = document.getElementById("balanceDisplay");
+const resetBtn = document.getElementById("resetBtn");
+const openSettingsBtn = document.getElementById("openSettingsBtn");
+const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+const settingsDrawer = document.getElementById("settingsDrawer");
+const modeSelect = document.getElementById("modeSelect");
+const payoutInput = document.getElementById("payoutInput");
+const payoutLabel = document.getElementById("payoutLabel");
+const customBalanceInput = document.getElementById("customBalanceInput");
+const applyBalanceBtn = document.getElementById("applyBalanceBtn");
+
+const assetSelect = document.getElementById("assetSelect");
+const livePriceEl = document.getElementById("livePrice");
+const feedStatus = document.getElementById("feedStatus");
+const canvas = document.getElementById("priceChart");
+const ctx = canvas.getContext("2d");
+const stakeInput = document.getElementById("stakeInput");
+const expirySelect = document.getElementById("expirySelect");
+const potentialReturn = document.getElementById("potentialReturn");
+const upBtn = document.getElementById("upBtn");
+const downBtn = document.getElementById("downBtn");
+const feedbackMsg = document.getElementById("feedbackMsg");
+const historyList = document.getElementById("historyList");
+
+const FALLBACK_BASE = { bitcoin: 85000, ethereum: 2800, solana: 160 };
+
+function updateBalanceUI() {
+  balanceDisplay.textContent = `$${balance.toFixed(2)}`;
+  customBalanceInput.value = Math.round(balance);
 }
 
-.modal-subtitle {
-  color: var(--muted);
-  font-size: 0.9rem;
-  margin: 0.35rem 0 1rem;
+function updatePayoutUI() {
+  const stake = Math.max(0, Number(stakeInput.value) || 0);
+  const pct = Math.round(payoutRate * 100);
+  payoutLabel.textContent = `${pct}%`;
+  const total = stake + stake * payoutRate;
+  potentialReturn.textContent = `$${total.toFixed(2)}`;
 }
 
-.modal-form {
-  display: grid;
-  gap: 0.85rem;
-}
+function drawChart() {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
 
-.modal-form label {
-  display: grid;
-  gap: 0.3rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-}
+  if (prices.length < 2) return;
 
-.modal-form input,
-.modal-form textarea {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 0.92rem;
-}
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  const pad = 24;
+  const span = max - min || 1;
 
-.form-feedback {
-  margin-top: 0.85rem;
-  color: var(--primary);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-const PRODUCTS = [
-  {
-    id: 1,
-    title: "Samsung Galaxy A55 (256GB)",
-    category: "Electronics",
-    location: "Kariakoo, Dar es Salaam",
-    priceTZS: 980000,
-    seller: "Kibo Tech Store"
-  },
-  {
-    id: 2,
-    title: "Kilimanjaro Arabica Coffee (5kg)",
-    category: "Groceries & Farm",
-    location: "Moshi, Kilimanjaro",
-    priceTZS: 85000,
-    seller: "Chagga Harvest"
-  },
-  {
-    id: 3,
-    title: "Handwoven Kitenge Tote Bag",
-    category: "Fashion",
-    location: "Arusha",
-    priceTZS: 35000,
-    seller: "Zuri Crafts"
-  },
-  {
-    id: 4,
-    title: "Solar Home Lighting Kit",
-    category: "Home & Living",
-    location: "Mwanza",
-    priceTZS: 145000,
-    seller: "Lake Power TZ"
-  },
-  {
-    id: 5,
-    title: "Organic Zanzibar Cloves & Spices Pack",
-    category: "Groceries & Farm",
-    location: "Stone Town, Zanzibar",
-    priceTZS: 28000,
-    seller: "Spice Island Co."
-  },
-  {
-    id: 6,
-    title: "32-Inch Smart HD TV",
-    category: "Electronics",
-    location: "Dodoma",
-    priceTZS: 420000,
-    seller: "Capital Electronics"
-  }
-];
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
 
-let activeCategory = "All";
-let searchQuery = "";
-
-const listingsGrid = document.getElementById("listingsGrid");
-const resultsCount = document.getElementById("resultsCount");
-const categoryBar = document.getElementById("categoryBar");
-const searchInput = document.getElementById("searchInput");
-
-const modalBackdrop = document.getElementById("modalBackdrop");
-const closeModalBtn = document.getElementById("closeModal");
-const openSellModalBtn = document.getElementById("openSellModal");
-const modalTitle = document.getElementById("modalTitle");
-const modalSubtitle = document.getElementById("modalSubtitle");
-const inquiryForm = document.getElementById("inquiryForm");
-const formFeedback = document.getElementById("formFeedback");
-
-document.getElementById("year").textContent = new Date().getFullYear();
-
-function formatTZS(amount) {
-  return `TZS ${amount.toLocaleString("en-US")}`;
-}
-
-function renderListings() {
-  const query = searchQuery.trim().toLowerCase();
-
-  const filtered = PRODUCTS.filter((item) => {
-    const matchesCategory = activeCategory === "All" || item.category === activeCategory;
-    const matchesSearch =
-      !query ||
-      item.title.toLowerCase().includes(query) ||
-      item.location.toLowerCase().includes(query) ||
-      item.seller.toLowerCase().includes(query) ||
-      item.category.toLowerCase().includes(query);
-    return matchesCategory && matchesSearch;
+  prices.forEach((p, idx) => {
+    const x = pad + (idx / (prices.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((p - min) / span) * (h - pad * 2);
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   });
 
-  resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+  ctx.stroke();
+}
 
-  if (filtered.length === 0) {
-    listingsGrid.innerHTML = `<p>No matching listings found. Try another keyword or category.</p>`;
+async function fetchLivePrice() {
+  try {
+    const res = await fetch(
+      `https://api.coingecko.com/api/v3/simple/price?ids=${asset}&vs_currencies=usd`,
+      { cache: "no-store" }
+    );
+    if (!res.ok) throw new Error("Network response not ok");
+    const data = await res.json();
+    const price = data?.[asset]?.usd;
+    if (typeof price !== "number") throw new Error("Invalid price");
+
+    currentPrice = price;
+    feedStatus.textContent = "Live Feed";
+  } catch {
+    const base = currentPrice ?? FALLBACK_BASE[asset] ?? 100;
+    const jitter = (Math.random() - 0.5) * 0.004 * base;
+    currentPrice = Math.max(0.01, base + jitter);
+    feedStatus.textContent = "Simulated Tick";
+  }
+
+  prices.push(currentPrice);
+  if (prices.length > 60) prices.shift();
+
+  livePriceEl.textContent = `$${currentPrice.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`;
+
+  drawChart();
+}
+
+function resolveOutcome(direction, entryPrice, exitPrice) {
+  if (settlementMode === "force-win") return true;
+  if (settlementMode === "force-loss") return false;
+  return (
+    (direction === "HIGHER" && exitPrice > entryPrice) ||
+    (direction === "LOWER" && exitPrice < entryPrice)
+  );
+}
+
+function placeDemoTrade(direction) {
+  const stake = Number(stakeInput.value);
+  const seconds = Number(expirySelect.value);
+
+  if (!currentPrice) {
+    feedbackMsg.textContent = "Waiting for price feed...";
+    return;
+  }
+  if (!Number.isFinite(stake) || stake <= 0) {
+    feedbackMsg.textContent = "Enter a valid positive stake.";
+    return;
+  }
+  if (stake > balance) {
+    feedbackMsg.textContent = "Insufficient virtual balance.";
     return;
   }
 
-  listingsGrid.innerHTML = filtered
-    .map(
-      (item) => `
-      <article class="card">
-        <div>
-          <span class="card-tag">${item.category}</span>
-          <h3 class="card-title">${item.title}</h3>
-          <p class="card-location">${item.location} &bull; ${item.seller}</p>
-        </div>
-        <div class="card-footer">
-          <span class="price">${formatTZS(item.priceTZS)}</span>
-          <button
-            type="button"
-            class="btn btn-outline inquire-btn"
-            data-title="${item.title}"
-            data-seller="${item.seller}"
-          >
-            Inquire
-          </button>
-        </div>
-      </article>
-    `
-    )
-    .join("");
+  balance -= stake;
+  updateBalanceUI();
+
+  const entryPrice = currentPrice;
+  const symbol = assetSelect.options[assetSelect.selectedIndex].text.split(" ")[0];
+  feedbackMsg.textContent = `Opened ${direction} on ${symbol} at $${entryPrice.toFixed(2)} (${seconds}s)...`;
+
+  setTimeout(() => {
+    const exitPrice = currentPrice ?? entryPrice;
+    const won = resolveOutcome(direction, entryPrice, exitPrice);
+    const profit = stake * payoutRate;
+    const payout = won ? stake + profit : 0;
+
+    balance += payout;
+    updateBalanceUI();
+
+    const li = document.createElement("li");
+    li.className = "history-item";
+    li.innerHTML = `
+      <span>${symbol} ${direction} ($${stake.toFixed(0)})</span>
+      <span class="${won ? "win" : "loss"}">${won ? `+$${profit.toFixed(2)}` : `-$${stake.toFixed(2)}`}</span>
+    `;
+    historyList.prepend(li);
+    feedbackMsg.textContent = won
+      ? `Won! Exit $${exitPrice.toFixed(2)} vs Entry $${entryPrice.toFixed(2)}.`
+      : `Lost. Exit $${exitPrice.toFixed(2)} vs Entry $${entryPrice.toFixed(2)}.`;
+  }, seconds * 1000);
 }
 
-categoryBar.addEventListener("click", (e) => {
-  const btn = e.target.closest(".chip");
-  if (!btn) return;
-
-  activeCategory = btn.dataset.category;
-  categoryBar.querySelectorAll(".chip").forEach((chip) => {
-    chip.classList.toggle("active", chip === btn);
-  });
-  renderListings();
+openSettingsBtn.addEventListener("click", () => {
+  settingsDrawer.hidden = false;
 });
 
-searchInput.addEventListener("input", (e) => {
-  searchQuery = e.target.value;
-  renderListings();
+closeSettingsBtn.addEventListener("click", () => {
+  settingsDrawer.hidden = true;
 });
 
-function openModal(title, subtitle) {
-  modalTitle.textContent = title;
-  modalSubtitle.textContent = subtitle;
-  formFeedback.hidden = true;
-  formFeedback.textContent = "";
-  inquiryForm.reset();
-  modalBackdrop.hidden = false;
-}
-
-function closeModal() {
-  modalBackdrop.hidden = true;
-}
-
-listingsGrid.addEventListener("click", (e) => {
-  const btn = e.target.closest(".inquire-btn");
-  if (!btn) return;
-  openModal(`Inquire: ${btn.dataset.title}`, `Seller: ${btn.dataset.seller}`);
+settingsDrawer.addEventListener("click", (e) => {
+  if (e.target === settingsDrawer) settingsDrawer.hidden = true;
 });
 
-openSellModalBtn.addEventListener("click", () => {
-  openModal("Sell on TZ Market", "Leave your contact details to get started with listing on tzmarket.co.tz.");
+modeSelect.addEventListener("change", (e) => {
+  settlementMode = e.target.value;
+  feedbackMsg.textContent = `Demo mode set to: ${e.target.options[e.target.selectedIndex].text}`;
 });
 
-closeModalBtn.addEventListener("click", closeModal);
-
-modalBackdrop.addEventListener("click", (e) => {
-  if (e.target === modalBackdrop) closeModal();
+payoutInput.addEventListener("change", (e) => {
+  const val = Math.min(95, Math.max(10, Number(e.target.value) || 80));
+  e.target.value = val;
+  payoutRate = val / 100;
+  updatePayoutUI();
 });
 
-inquiryForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = document.getElementById("buyerName").value.trim();
-  formFeedback.textContent = `Thanks, ${name}! Your message has been recorded for this demo.`;
-  formFeedback.hidden = false;
-  inquiryForm.reset();
+applyBalanceBtn.addEventListener("click", () => {
+  const nextBal = Number(customBalanceInput.value);
+  if (!Number.isFinite(nextBal) || nextBal < 0) {
+    feedbackMsg.textContent = "Enter a valid non-negative balance.";
+    return;
+  }
+  balance = nextBal;
+  updateBalanceUI();
+  feedbackMsg.textContent = `Virtual balance set to $${balance.toFixed(2)}.`;
 });
 
-renderListings();
+assetSelect.addEventListener("change", () => {
+  asset = assetSelect.value;
+  prices = [];
+  currentPrice = null;
+  fetchLivePrice();
+});
+
+stakeInput.addEventListener("input", updatePayoutUI);
+upBtn.addEventListener("click", () => placeDemoTrade("HIGHER"));
+downBtn.addEventListener("click", () => placeDemoTrade("LOWER"));
+resetBtn.addEventListener("click", () => {
+  balance = INITIAL_BALANCE;
+  historyList.innerHTML = "";
+  feedbackMsg.textContent = "Virtual balance reset to $1,000.00.";
+  updateBalanceUI();
+});
+
+updateBalanceUI();
+updatePayoutUI();
+fetchLivePrice();
+setInterval(fetchLivePrice, 5000);
+    
+  <script src="script.js"></script>
+</body>
+</html>
