@@ -5,136 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TzMarket TZ</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#041d16;color:#fff;padding-bottom:90px}
-header{display:flex;justify-content:space-between;padding:12px;align-items:center}
-.logo{font-weight:900;font-size:21px}.logo span{color:#00e5b0}
-.balance{background:#123a2d;padding:6px 12px;border-radius:20px;font-weight:700}
-.livebar{display:flex;justify-content:space-between;padding:0 12px;font-size:13px;color:#7fb89a}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px}
-.tabs button{background:#123a2d;color:#aaa;border:none;padding:8px 14px;border-radius:20px}
-.tabs button.active{background:#fff;color:#000;font-weight:700}
-/* CHART MPYA - DIVS, SIO CANVAS */
-#chartBox{display:flex;align-items:flex-end;gap:2px;height:220px;margin:10px;background:#072d22;padding:10px;border-radius:12px;border:1px solid #0a3a2b;overflow:hidden}
-.bar{flex:1;min-height:8px;border-radius:3px 3px 0 0;transition:height 0.2s}
-#lastPrice{text-align:right;padding:0 12px;font-weight:900;font-size:18px}
-#signalBox{margin:10px;padding:14px;border-radius:12px;background:#0a3a2b;display:flex;justify-content:space-between;align-items:center;border:2px solid #123a2d}
-#signalText{font-size:20px;font-weight:900}
-.digits{display:flex;justify-content:space-between;padding:10px;text-align:center}
-.digits b{display:block;width:32px;height:32px;line-height:32px;border-radius:50%;background:#0a2e24}
-.panel{padding:12px}.card{background:#0a3a2b;padding:14px;border-radius:14px;margin-bottom:10px}
-.card small{color:#7fb89a}.card h2{text-align:center}
-.flex{display:flex;gap:10px}
-input,select{width:100%;padding:12px;border-radius:10px;border:none;margin-top:8px;background:#06281f;color:#fff}
-.btn{background:#00e5b0;color:#000;border:none;padding:12px;border-radius:20px;font-weight:800;width:100%;margin-top:8px}
-.btn2{background:#00c48c;color:#fff;border:none;padding:15px;border-radius:14px;font-weight:900;flex:1;font-size:16px}
-.btn3{background:#ff4d4d;color:#fff;border:none;padding:15px;border-radius:14px;font-weight:900;flex:1;font-size:16px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#04211a;padding:12px}
-nav button{background:none;border:none;color:#7fb89a;font-size:13px}
-nav button.active{color:#00e5b0}
-.hidden{display:none}
-</style>
-</head>
-<body>
-<header><div class="logo">✦ Tz<span>Market</span> <small style="color:#ffcc00">TZ</small></div><div><span class="balance">Salio: TSh <span id="bal">0</span></span></div></header>
-
-<div id="page-trade">
-<div class="livebar"><span>● <b style="color:#00ff9d">LIVE</b> Volatility 100</span><span>Tick: <b id="tickCount">0</b></span><span id="trendLabel">↗ Kupanda</span></div>
-<div class="tabs"><button>Rise/Fall</button><button class="active">Sawa / Si Sawa</button><button>Mechi</button><button>Juu/Chini</button></div>
-
-<div id="chartBox"></div>
-<div id="lastPrice">Bei: 1.0902</div>
-
-<div id="signalBox">
-<div><small>ISHARA YA MOJA KWA MOJA</small><br><b id="signalText" style="color:#ffcc00">⏳ INAPAKIA...</b><br><small id="signalConf">Uhakika: 0%</small></div>
-<div style="text-align:right"><small>Nguvu</small><br><b id="signalPower">---</b></div>
-</div>
-
-<div class="digits" id="digits"></div>
-<div class="panel">
-<div class="card"><label>KIASI (TSh)</label><input type="number" id="stake" value="5000"></div>
-<div class="flex"><div class="card" style="flex:1"><small>LENGO</small><h2 style="color:#00c48c">10,000</h2></div><div class="card" style="flex:1"><small>HASARA</small><h2 style="color:#ff4d4d">7,500</h2></div></div>
-<div class="flex"><button class="btn2" onclick="trade('Sawa')">SAWA</button><button class="btn3" onclick="trade('Si Sawa')">SI SAWA</button></div>
-<p id="result" style="text-align:center;margin-top:10px;font-weight:700"></p>
-<div class="card"><h3>Ticks za Mwisho</h3><div id="tickList" style="font-size:12px;color:#7fb89a"></div></div>
-<h3>Miamala Yangu</h3><div id="myHistory"></div>
-</div>
-</div>
-
-<div id="page-wallet" class="hidden"><div class="panel">
-<div class="card"><h3>💰 Pochi - TzMarket</h3><h2>TSh <span id="bal2">0</span></h2></div>
-<div class="card"><h3>⬇️ WEKA PESA</h3><select id="depMethod"><option>M-Pesa</option><option>Tigo Pesa</option><option>Airtel Money</option><option>HaloPesa</option></select><input id="depPhone" placeholder="07XX XXX XXX"><input id="depAmount" type="number" placeholder="10000"><button class="btn" onclick="deposit()">Tuma Ombi</button></div>
-<div class="card"><h3>⬆️ TOA PESA</h3><select id="wdMethod"><option>M-Pesa</option><option>Tigo Pesa</option><option>Airtel Money</option><option>HaloPesa</option></select><input id="wdPhone" placeholder="07XX XXX XXX"><input id="wdAmount" type="number" placeholder="20000"><button class="btn" onclick="withdraw()">Tuma Ombi</button></div>
-<div class="card"><h3>Historia</h3><div id="walletHistory"></div></div>
-</div></div>
-
-<div id="page-admin" class="hidden"><div class="panel">
-<div class="card"><h3>🛡️ Admin - TzMarket</h3><p style="font-size:13px;color:#7fb89a">Admin anathibitisha malipo tu.</p></div>
-<div class="flex"><div class="card" style="flex:1"><small>ZINAZOSUBIRI</small><h2 id="adminPending">0</h2></div><div class="card" style="flex:1"><small>TRADE</small><h2 id="adminTrades">0</h2></div></div>
-<div class="card"><div id="adminTable"></div></div>
-</div></div>
-
-<nav><button onclick="show('trade')" id="nav-trade" class="active">📈<br>Trade</button><button onclick="show('wallet')" id="nav-wallet">💰<br>Pochi</button><button onclick="show('admin')" id="nav-admin">🛡️<br>Admin</button></nav>
-
-<script>
-// ANZA MARA MOJA - HAKUNA window.onload, HAKUNA CANVAS
-let bal = 0, history = [], wallet = [];
-try{ bal = parseInt(localStorage.getItem('tzmarket_bal')||'0')||0; history = JSON.parse(localStorage.getItem('tzmarket_hist')||'[]'); wallet = JSON.parse(localStorage.getItem('tzmarket_wallet')||'[]'); }catch(e){}
-function save(){ try{ localStorage.setItem('tzmarket_bal',bal); localStorage.setItem('tzmarket_hist',JSON.stringify(history)); localStorage.setItem('tzmarket_wallet',JSON.stringify(wallet)); }catch(e){} render(); }
-function render(){
-  document.getElementById('bal').innerText = bal.toLocaleString();
-  document.getElementById('bal2').innerText = bal.toLocaleString();
-  document.getElementById('myHistory').innerHTML = history.slice().reverse().map(h=>`<div class="card" style="padding:8px">${h.type} - ${h.digit} - ${h.win?'✅ UMESHINDA':'❌ UMEPOTEZA'} - ${h.amount}</div>`).join('')||'Hakuna trade';
-  document.getElementById('walletHistory').innerHTML = wallet.slice().reverse().map(w=>`<div>${w.type} ${w.amount} - ${w.status}</div>`).join('')||'Hakuna malipo';
-  document.getElementById('adminPending').innerText = wallet.filter(w=>w.status==='Inasubiri').length;
-  document.getElementById('adminTrades').innerText = history.length;
-  document.getElementById('adminTable').innerHTML = wallet.map((w,i)=>`<div style="padding:8px;border-bottom:1px solid #123a2d">${w.type} ${w.amount} - ${w.phone} - ${w.status} ${w.status==='Inasubiri'?`<button onclick="approve(${i})">Thibitisha</button>`:''}</div>`).join('')||'Hakuna maombi';
-}
-function show(p){ ['trade','wallet','admin'].forEach(x=>{ document.getElementById('page-'+x).classList.toggle('hidden',x!==p); document.getElementById('nav-'+x).classList.toggle('active',x===p); }); }
-function deposit(){ let a=parseInt(document.getElementById('depAmount').value); let ph=document.getElementById('depPhone').value; if(!a||!ph){alert('Jaza namba na kiasi');return} wallet.push({type:'Deposit',amount:a,phone:ph,status:'Inasubiri'}); save(); alert('Ombi limetumwa!'); }
-function withdraw(){ let a=parseInt(document.getElementById('wdAmount').value); let ph=document.getElementById('wdPhone').value; if(!a||!ph){alert('Jaza namba na kiasi');return} if(a>bal){alert('Salio halitoshi');return} wallet.push({type:'Withdraw',amount:a,phone:ph,status:'Inasubiri'}); save(); alert('Ombi limetumwa!'); }
-function approve(i){ let w=wallet[i]; if(w.type==='Deposit') bal+=w.amount; else bal-=w.amount; w.status='Imethibitishwa'; save(); }
-function trade(type){ let stake=parseInt(document.getElementById('stake').value)||5000; if(stake>bal){alert('Salio halitoshi. Weka pesa kwanza.');return} let digit=Math.floor(Math.random()*10); let win=(type==='Sawa'&&digit%2===0)||(type==='Si Sawa'&&digit%2!==0); let profit=Math.floor(stake*0.9); bal=win?bal+profit:bal-stake; history.push({type,digit,win,amount:stake}); save(); let r=document.getElementById('result'); r.innerText='Taraka: '+digit+' - '+(win?'UMESHINDA +'+profit:'UMEPOTEZA -'+stake); r.style.color=win?'#00c48c':'#ff4d4d'; }
-
-// ===== CHART YA DIVS - INASOGEA KILA 250ms =====
-let price = 1.0902, points = [], tick = 0, trend = 0;
-for(let i=0;i<40;i++){ price+=(Math.random()-0.48)*0.0005; points.push(price); }
-
-function drawChart(){
-  let min = Math.min(...points), max = Math.max(...points), range = (max-min)||0.0001;
-  let html = '';
-  for(let i=0;i<points.length;i++){
-    let h = 15 + ((points[i]-min)/range)*180;
-    let col = i>0 && points[i]>=points[i-1] ? '#00ff9d' : '#ff4d4d';
-    html += `<div class="bar" style="height:${h}px;background:${col}"></div>`;
-  }
-  document.getElementById('chartBox').innerHTML = html;
-}
-function updateSignal(){
-  let recent = points.slice(-20), up=0, down=0;
-  for(let i=1;i<recent.length;i++){ if(recent[i]>recent[i-1]) up++; else down++; }
-  let conf = Math.round(Math.abs(up-down)/recent.length*100);
-  let sig = document.getElementById('signalText');
-  if(conf<15){ sig.innerText='⏳ SUBIRI...'; sig.style.color='#ffcc00'; document.getElementById('signalPower').innerText='DHAIFU'; }
-  else if(up>down){ sig.innerText='🟢 NUNUA - SAWA / RISE'; sig.style.color='#00ff9d'; document.getElementById('signalPower').innerText='NGUVU'; }
-  else { sig.innerText='🔴 UUZA - SI SAWA / FALL'; sig.style.color='#ff4d4d'; document.getElementById('signalPower').innerText='NGUVU'; }
-  document.getElementById('signalConf').innerText='Uhakika: '+conf+'% • Tick: '+tick;
-  document.getElementById('trendLabel').innerText = up>down?'↗ Kupanda':'↘ Kushuka';
-}
-drawChart(); updateSignal(); render();
-
-setInterval(()=>{
-  trend += (Math.random()-0.5)*0.4; if(trend>1)trend=1; if(trend<-1)trend=-1;
-  let move = trend*0.0003 + (Math.random()-0.5)*0.0005;
-  price += move; points.push(price); if(points.length>40) points.shift(); tick++;
-  document.getElementById('tickCount').innerText = tick;
-  let lp = document.getElementById('lastPrice');
-  lp.innerText = 'Bei: '+price.toFixed(4)+' '+(move>=0?'🟢':'🔴');
-  lp.style.color = move>=0?'#00ff9d':'#ff4d4d';
-  let tl=document.getElementById('tickList'); let d=document.createElement('div'); d.innerText=price.toFixed(4)+' '+(move>=0?'🟢':'🔴'); tl.prepend(d); if(tl.children.length>5) tl.lastChild.remove();
-  drawChart(); updateSignal();
-  if(tick%5===0){ let dig=document.getElementById('digits'); dig.innerHTML=''; for(let k=0;k<10;k++) dig.innerHTML+=`<div><b>${k}</b><span>${(Math.random()*15).toFixed(1)}%</span></div>`; }
-},250);
-</script>
-</body>
-</html>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#041d16;color:#fff;padding:12px;padding-bottom:90px}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:22px}.logo span{color:#00e5b0}
+.balance{background:#123a2d;padding:6px 12px;border-radius:20px}
+.livebar{display:flex;justify-content:space-between;padding:10px 0;font-size:13px;color:#7fb89a}
+/* CHART - CSS ANIMATION, INASOGEA KILA WAKATI */
+#chartBox{display:flex;align-items:flex-end;gap:3px;height:220px;background:#072d22;padding:10px;border-radius:12px;overflow:hidden}
+.bar{flex:1;border-radius:4px 4px 0 0;animation:move 1.2s ease-in-out infinite alternate}
+@keyframes move{from{height:30px}to{height:200px}}
+.bar:nth-child(1){background:#00ff9d;animation-delay:0s}
+.bar:nth-child(2){background:#ff4d4d;animation-delay:.1s}
+.bar:nth-child(3){background:#00ff9d;animation-delay:.2s}
+.bar:nth-child(4){background:#ff4d4d;animation-delay:.3s}
+.bar:nth-child(5){background:#00ff9d;animation-delay:.4s}
+.bar:nth-child(6){background:#ff4d4d;animation-delay:.5s}
+.bar:nth-child(7){background:#00ff9d;animation-delay:.6s}
+.bar:nth-child(8){background:#ff4d4d;animation-delay:.7s}
+.bar:nth-child(9){background:#00ff9d;animation-delay:.8s}
+.bar:nth-child(10){background:#ff4d4d;animation-delay:.9s}
+.bar:nth-child(11){background:#00ff9d;animation-delay:1s}
+.bar:nth-child(12){background:#ff4d4d;animation-delay:1.1s}
+.bar:nth-child(13){background:#00ff9d;animation-delay:.2s}
+.bar:nth-child(14){background:#ff4d4d;animation-delay:.4s}
+.bar:nth-child(15){background:#00ff
