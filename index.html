@@ -1,75 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KingBinary - Demo</title>
+<title>KingBinary TZ - Demo</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#06281f;color:#fff}
+body{background:#06281f;color:#fff;padding-bottom:80px}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px}
 .logo{font-weight:800;font-size:20px}.logo span{color:#d4f93a}
 .balance{background:#123a2d;padding:6px 12px;border-radius:20px}
-.deposit{background:#d4f93a;color:#000;border:none;padding:8px 16px;border-radius:20px;font-weight:700}
+.btn{background:#d4f93a;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
+.btn2{background:#00c48c;color:#fff;border:none;padding:14px;border-radius:14px;font-weight:800;flex:1;cursor:pointer}
+.btn3{background:#ff4d4d;color:#fff;border:none;padding:14px;border-radius:14px;font-weight:800;flex:1;cursor:pointer}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:10px}
-.tabs button{background:#123a2d;color:#aaa;border:none;padding:8px 14px;border-radius:20px;white-space:nowrap}
+.tabs button{background:#123a2d;color:#aaa;border:none;padding:8px 14px;border-radius:20px}
 .tabs button.active{background:#fff;color:#000}
-canvas{width:100%;height:220px;background:#072d22}
-.digits{display:flex;justify-content:space-between;padding:12px;text-align:center}
-.digits b{display:block;width:36px;height:36px;line-height:36px;border-radius:50%;background:#0a2e24}
-.digits span{font-size:11px;color:#7fb89a}
+canvas{width:100%;height:200px;background:#072d22}
 .panel{padding:12px}
 .card{background:#0a3a2b;padding:14px;border-radius:14px;margin-bottom:10px}
-.card small{color:#7fb89a;letter-spacing:1px}
-.card h2{text-align:center;font-size:28px;margin-top:4px}
+.card small{color:#7fb89a}
+.card h2{text-align:center;font-size:26px}
 .flex{display:flex;gap:10px}
-.flex .card{flex:1}
-.toggle{display:flex;justify-content:space-between;align-items:center}
-.switch{width:50px;height:26px;background:#333;border-radius:20px;position:relative}
-.switch:after{content:'';position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;top:2px;left:2px}
-.actions{display:flex;gap:10px}
-.actions button{flex:1;padding:16px;border:none;border-radius:14px;font-size:18px;font-weight:800;color:#fff;cursor:pointer}
-.even{background:#00c48c}.odd{background:#ff4d4d}
+input,select{width:100%;padding:12px;border-radius:10px;border:none;margin-top:8px;background:#06281f;color:#fff}
+label{font-size:13px;color:#7fb89a}
+.digits{display:flex;justify-content:space-between;padding:10px;text-align:center}
+.digits b{display:block;width:32px;height:32px;line-height:32px;border-radius:50%;background:#0a2e24}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#04211a;padding:12px}
-nav a{color:#7fb89a;text-decoration:none;font-size:13px;text-align:center}
-nav a.active{color:#00e5b0}
+nav button{background:none;border:none;color:#7fb89a;font-size:13px;cursor:pointer}
+nav button.active{color:#00e5b0}
+.hidden{display:none}
+table{width:100%;font-size:13px;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid #1a4a38;text-align:left}
+.approve{background:#00c48c;border:none;padding:5px 10px;border-radius:8px;color:#fff}
+.reject{background:#ff4d4d;border:none;padding:5px 10px;border-radius:8px;color:#fff}
+.notice{background:#fff3cd;color:#000;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px}
 </style>
 </head>
 <body>
+
 <header>
-  <div class="logo">✦ King<span>Binary</span></div>
-  <div><span class="balance">● $<span id="bal">100.00</span> ▼</span> <button class="deposit">+ Deposit</button></div>
+  <div class="logo">✦ King<span>Binary</span> TZ</div>
+  <div><span class="balance">Salio: TSh <span id="bal">0</span></span></div>
 </header>
 
-<div class="tabs">
-  <button>Rise/Fall</button><button class="active">Even/Odd</button><button>Matches</button><button>Over/Under</button><button>Higher/Lower</button>
+<!-- TRADE PAGE -->
+<div id="page-trade">
+  <div class="notice">⚠️ Onyo: Biashara ya binary ni hatari. Tumia pesa unayoweza kumudu kupoteza. Matokeo ni ya bahati nasibu (RNG) na hayawezi kubadilishwa na admin.</div>
+  <div class="tabs"><button>Rise/Fall</button><button class="active">Sawa / Si Sawa</button><button>Mechi</button><button>Juu/Chini</button></div>
+  <canvas id="chart"></canvas>
+  <div class="digits" id="digits"></div>
+  <div class="panel">
+    <div class="card"><label>KIASI CHA KUWEKA (TSh)</label><input type="number" id="stake" value="5000"><small>Chagua 1000 - 100,000</small></div>
+    <div class="flex"><div class="card" style="flex:1"><small>LENGO LA FAIDA</small><h2 style="color:#00c48c">TSh 10,000</h2></div><div class="card" style="flex:1"><small>KIKOMO CHA HASARA</small><h2 style="color:#ff4d4d">TSh 7,500</h2></div></div>
+    <div class="flex"><button class="btn2" onclick="trade('Sawa')">SAWA (Even)</button><button class="btn3" onclick="trade('Si Sawa')">SI SAWA (Odd)</button></div>
+    <p id="result" style="text-align:center;margin-top:12px"></p>
+    <h3 style="margin:16px 0 8px">Miamala Yangu</h3>
+    <div id="myHistory"></div>
+  </div>
 </div>
 
-<canvas id="chart"></canvas>
-
-<div class="digits" id="digits"></div>
-
-<div class="panel">
-  <div class="flex">
-    <div class="card" style="flex:1;text-align:center"><small>MANUAL</small></div>
-    <div class="card" style="flex:1;text-align:center;background:#3a5a00"><small style="color:#d4f93a">BOT</small></div>
-  </div>
-
-  <div class="card"><small>BASE STAKE</small><h2>$ <span id="stake">10</span></h2></div>
-
-  <div class="flex">
-    <div class="card"><small>TARGET PROFIT</small><h2 style="color:#00c48c">$ 20</h2></div>
-    <div class="card"><small>STOP LOSS</small><h2 style="color:#ff4d4d">$ 15</h2></div>
-  </div>
-
-  <div class="card toggle"><div><b>MARTINGALE</b><br><small>Multiply stake after loss</small></div><div class="switch"></div></div>
-
-  <div class="actions">
-    <button class="even" onclick="trade('Even')">Even</button>
-    <button class="odd" onclick="trade('Odd')">Odd</button>
-  </div>
-  <p id="result" style="text-align:center;margin-top:12px"></p>
-</div>
-
-<nav>
-  <a href="#" class="
+<!-- DEPOSIT / WITHDRAW PAGE -->
+<div id="page-wallet" class="hidden">
+  <div class="panel">
+    <div class="card"><h3>
