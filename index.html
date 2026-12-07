@@ -3,333 +3,766 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TZ Market — Live Chart &amp; Binary Demo</title>
+  <title>TZ Market — Demo Trading Terminal</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <span class="badge">DEMO</span>
-        <strong>TZ Market</strong>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <button type="button" class="icon-btn" id="menuBtn" aria-label="Menu">&#9776;</button>
+        <span class="brand-logo">&#10022; TZ Market <span class="demo-tag">DEMO</span></span>
       </div>
-      <div class="wallet">
-        <span>Virtual Balance:</span>
-        <strong id="balanceDisplay">$1,000.00</strong>
-        <button type="button" id="openSettingsBtn" class="btn-ghost">Settings</button>
-        <button type="button" id="resetBtn" class="btn-ghost">Reset</button>
+
+      <div class="wallet-group">
+        <div class="balance-pill" id="balancePill">$1,000.00 &#9662;</div>
+        <button type="button" class="deposit-btn" id="topupBtn">+ Demo Top-Up</button>
+        <button type="button" class="avatar-btn" id="settingsBtn" aria-label="Settings">T</button>
       </div>
+    </header>
+
+    <nav class="contract-tabs" id="contractTabs" aria-label="Contract types">
+      <button type="button" class="contract-pill" data-contract="Rise/Fall">Rise/Fall</button>
+      <button type="button" class="contract-pill active" data-contract="Even/Odd">Even/Odd</button>
+      <button type="button" class="contract-pill" data-contract="Matches">Matches</button>
+      <button type="button" class="contract-pill" data-contract="Over/Under">Over/Under</button>
+      <button type="button" class="contract-pill" data-contract="Higher/Lower">Higher/Lower</button>
+    </nav>
+
+    <div class="market-row">
+      <select id="marketSelect" class="market-select" aria-label="Select simulated market">
+        <option value="Volatility 100" selected>&#10022; Volatility 100</option>
+        <option value="Volatility 75">&#10022; Volatility 75</option>
+        <option value="Volatility 50">&#10022; Volatility 50</option>
+      </select>
     </div>
-  </header>
 
-  <main class="container main-grid">
-    <section class="chart-card">
-      <div class="chart-header">
-        <div>
-          <label for="assetSelect" class="sr-only">Select Asset</label>
-          <select id="assetSelect" class="select">
-            <option value="bitcoin">BTC / USD (Bitcoin)</option>
-            <option value="ethereum">ETH / USD (Ethereum)</option>
-            <option value="solana">SOL / USD (Solana)</option>
-          </select>
-          <span id="livePrice" class="live-price">Loading...</span>
-        </div>
-        <span id="feedStatus" class="status-pill">Connecting...</span>
+    <main id="tradeView" class="view active">
+      <section class="chart-panel">
+        <canvas id="tickChart" width="540" height="240"></canvas>
+      </section>
+
+      <section class="digit-strip" id="digitStrip" aria-label="Last digit frequencies"></section>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="manualModeBtn">Manual</button>
+        <button type="button" class="mode-btn" id="botModeBtn">Bot</button>
       </div>
 
-      <canvas id="priceChart" width="700" height="300"></canvas>
-      <p class="disclaimer">
-        Educational simulation only. Virtual credits only—no real money deposits, withdrawals, or financial advice.
-      </p>
+      <section class="trade-controls">
+        <div class="stake-box">
+          <button type="button" class="stepper-btn" id="minusStake" aria-label="Decrease stake">&minus;</button>
+          <div class="stake-center">
+            <span class="field-label">BASE STAKE</span>
+            <div class="currency-input">
+              <span>$</span>
+              <input type="number" id="baseStakeInput" min="1" step="1" value="10" />
+            </div>
+          </div>
+          <button type="button" class="stepper-btn" id="plusStake" aria-label="Increase stake">+</button>
+        </div>
+
+        <div class="two-col">
+          <div class="metric-box">
+            <span class="field-label">TARGET PROFIT</span>
+            <div class="currency-input green-text">
+              <span>$</span>
+              <input type="number" id="targetProfitInput" min="1" step="1" value="20" />
+            </div>
+          </div>
+          <div class="metric-box">
+            <span class="field-label">STOP LOSS</span>
+            <div class="currency-input red-text">
+              <span>$</span>
+              <input type="number" id="stopLossInput" min="1" step="1" value="15" />
+            </div>
+          </div>
+        </div>
+
+        <div class="martingale-row">
+          <div>
+            <div class="martingale-title">MARTINGALE</div>
+            <div class="martingale-sub">Multiply stake after loss (demo)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="martingaleToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="action-buttons" id="actionButtons">
+          <button type="button" class="btn-even" id="primaryActionBtn">Even</button>
+          <button type="button" class="btn-odd" id="secondaryActionBtn">Odd</button>
+        </div>
+
+        <p class="status-line" id="statusLine">Simulated ticks active. Virtual balance only.</p>
+      </section>
+    </main>
+
+    <section id="scannerView" class="view">
+      <div class="info-card">
+        <h3>Demo Digit &amp; Trend Scanner</h3>
+        <p class="muted">Shows recent simulated tick parity and streak stats for practice.</p>
+        <div id="scannerStats" class="scanner-grid"></div>
+      </div>
     </section>
 
-    <aside class="trade-card">
-      <h2>Place Practice Trade</h2>
+    <section id="positionsView" class="view">
+      <div class="info-card">
+        <h3>Demo Trade Positions</h3>
+        <ul id="positionsList" class="positions-list"></ul>
+      </div>
+    </section>
 
-      <label class="field">
-        <span>Stake (Virtual USD)</span>
-        <input type="number" id="stakeInput" min="1" step="1" value="50" />
-      </label>
+    <footer class="bottom-nav">
+      <button type="button" class="nav-item active" data-view="tradeView">Trade</button>
+      <button type="button" class="nav-item" data-view="scannerView">AI Scanner</button>
+      <button type="button" class="nav-item" data-view="positionsView">Positions</button>
+    </footer>
+  </div>
 
-      <label class="field">
-        <span>Expiry (Seconds)</span>
-        <select id="expirySelect" class="select">
-          <option value="15">15s</option>
-          <option value="30" selected>30s</option>
-          <option value="60">60s</option>
+  <!-- Demo Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Demo Settings</h3>
+        <button type="button" id="closeSettingsBtn" class="icon-btn">&times;</button>
+      </div>
+      <label class="modal-field">
+        <span>Demo Payout Multiplier</span>
+        <select id="payoutSelect" class="market-select">
+          <option value="1.9" selected>1.90x (90% return)</option>
+          <option value="1.8">1.80x (80% return)</option>
+          <option value="1.95">1.95x (95% return)</option>
         </select>
       </label>
-
-      <p class="payout-info">
-        Demo Payout: <strong id="payoutLabel">80%</strong> (Return: <span id="potentialReturn">$90.00</span>)
-      </p>
-
-      <div class="action-row">
-        <button type="button" id="upBtn" class="btn btn-up">HIGHER ▲</button>
-        <button type="button" id="downBtn" class="btn btn-down">LOWER ▼</button>
-      </div>
-
-      <div id="feedbackMsg" class="feedback" aria-live="polite"></div>
-
-      <h3 class="history-title">Recent Demo Trades</h3>
-      <ul id="historyList" class="history-list"></ul>
-    </aside>
-  </main>
-
-  <!-- Simulation Settings Panel -->
-  <aside class="settings-drawer" id="settingsDrawer" aria-label="Simulation Settings" hidden>
-    <div class="settings-box">
-      <div class="settings-head">
-        <h3>Demo Simulation Settings</h3>
-        <button type="button" id="closeSettingsBtn" class="btn-ghost" aria-label="Close settings">&times;</button>
-      </div>
-
-      <label class="field">
-        <span>Settlement Mode (Demo Testing)</span>
-        <select id="modeSelect" class="select">
-          <option value="market" selected>Market-Driven (Price Based)</option>
-          <option value="force-win">Test Mode: Simulate Win</option>
-          <option value="force-loss">Test Mode: Simulate Loss</option>
-        </select>
-      </label>
-
-      <label class="field">
-        <span>Demo Payout Rate (%)</span>
-        <input type="number" id="payoutInput" min="10" max="95" step="5" value="80" />
-      </label>
-
-      <label class="field">
-        <span>Set Virtual Balance ($)</span>
-        <div class="inline-row">
-          <input type="number" id="customBalanceInput" min="10" step="10" value="1000" />
-          <button type="button" id="applyBalanceBtn" class="btn-ghost">Apply</button>
-        </div>
-      </label>
-
-      <p class="disclaimer">
-        Changes affect only this local browser simulation and virtual credits.
-      </p>
+      <button type="button" class="deposit-btn full" id="resetDemoBtn">Reset Virtual Balance ($1,000)</button>
+      <p class="disclaimer">Educational simulation only. No real money or financial advice.</p>
     </div>
-  </aside>
-:root {
-  --bg: #0b1017;
-  --card: #131b26;
-  --border: #243042;
-  --text: #e6edf5;
-  --muted: #93a4b8;
-  --up: #16a34a;
-  --down: #dc2626;
-  --accent: #38bdf8;
+  </div>
+
+  <script src="script.js"></script>
+</body>
+          </html>
+          :root {
+  --bg-main: #061c17;
+  --bg-surface: #0c2922;
+  --bg-card: #10352c;
+  --border: #1d4e42;
+  --text: #eef7f4;
+  --muted: #8cb3a8;
+  --green: #16a34a;
+  --green-bright: #22c55e;
+  --red: #dc2626;
+  --red-bright: #ef4444;
+  --yellow: #eab308;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background: var(--bg);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #030e0b;
   color: var(--text);
-  line-height: 1.5;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
 }
 
-.container { width: min(1100px, 92%); margin: 0 auto; }
-
-.sr-only {
-  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
 }
 
-.topbar {
-  background: var(--card);
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
-  padding: 0.9rem 0;
+  gap: 0.5rem;
 }
 
-.topbar-inner {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+.brand-group,
+.wallet-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
-.brand { display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; }
-
-.badge {
-  background: rgba(56, 189, 248, 0.15);
-  color: var(--accent);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.wallet { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; flex-wrap: wrap; }
-
-.btn-ghost {
+.icon-btn {
   background: transparent;
   color: var(--text);
   border: 1px solid var(--border);
-  padding: 0.35rem 0.65rem;
-  border-radius: 6px;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 1rem;
 }
 
-.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-
-.main-grid {
-  display: grid;
-  grid-template-columns: 1.7fr 1fr;
-  gap: 1.25rem;
-  padding: 1.5rem 0 2.5rem;
-}
-
-@media (max-width: 820px) {
-  .main-grid { grid-template-columns: 1fr; }
-}
-
-.chart-card, .trade-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.15rem;
-}
-
-.chart-header {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; flex-wrap: wrap;
-}
-
-.select {
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  padding: 0.45rem 0.65rem;
-  border-radius: 8px;
-  font-size: 0.92rem;
-}
-
-.live-price { font-size: 1.25rem; font-weight: 700; margin-left: 0.6rem; }
-
-.status-pill {
-  font-size: 0.78rem;
-  color: var(--accent);
-  background: rgba(56, 189, 248, 0.12);
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-}
-
-canvas { width: 100%; height: 280px; background: var(--bg); border-radius: 8px; display: block; }
-
-.disclaimer { font-size: 0.78rem; color: var(--muted); margin-top: 0.75rem; }
-
-.trade-card h2 { font-size: 1.1rem; margin-bottom: 1rem; }
-
-.field { display: grid; gap: 0.35rem; margin-bottom: 0.9rem; font-size: 0.88rem; color: var(--muted); }
-
-.field input {
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  padding: 0.55rem 0.7rem;
-  border-radius: 8px;
+.brand-logo {
+  font-weight: 700;
   font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.inline-row { display: flex; gap: 0.5rem; }
-.inline-row input { flex: 1; }
-
-.payout-info { font-size: 0.88rem; color: var(--muted); margin-bottom: 1rem; }
-
-.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-
-.btn {
-  border: none; padding: 0.75rem; border-radius: 8px; color: #fff; font-weight: 700; cursor: pointer;
+.demo-tag {
+  font-size: 0.65rem;
+  background: rgba(234, 179, 8, 0.2);
+  color: #facc15;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
 }
 
-.btn-up { background: var(--up); }
-.btn-down { background: var(--down); }
-
-.feedback { margin-top: 0.75rem; font-size: 0.88rem; min-height: 1.2rem; color: var(--accent); }
-
-.history-title { font-size: 0.95rem; margin: 1.1rem 0 0.5rem; }
-
-.history-list { list-style: none; display: grid; gap: 0.45rem; font-size: 0.84rem; max-height: 180px; overflow-y: auto; }
-
-.history-item {
-  display: flex; justify-content: space-between; background: var(--bg); padding: 0.45rem 0.65rem; border-radius: 6px;
+.balance-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--green-bright);
+  cursor: pointer;
 }
 
-.win { color: #4ade80; font-weight: 600; }
-.loss { color: #f87171; font-weight: 600; }
+.deposit-btn {
+  background: var(--yellow);
+  color: #0b1411;
+  border: none;
+  border-radius: 8px;
+  padding: 0.38rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
 
-/* Settings Drawer */
-.settings-drawer {
-  position: fixed;
-  inset: 0;
-  background: rgba(2, 6, 12, 0.7);
+.deposit-btn.full {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.6rem;
+}
+
+.avatar-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: var(--yellow);
+  color: #0b1411;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.contract-tabs {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.contract-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.contract-pill {
+  background: var(--bg-surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.contract-pill.active {
+  color: var(--text);
+  border-color: var(--green-bright);
+  background: rgba(34, 197, 94, 0.14);
+  font-weight: 600;
+}
+
+.market-row {
   display: flex;
   justify-content: flex-end;
-  z-index: 40;
+  padding: 0 0.9rem 0.45rem;
 }
 
-.settings-drawer[hidden] { display: none; }
-
-.settings-box {
-  width: min(360px, 92vw);
-  height: 100%;
-  background: var(--card);
-  border-left: 1px solid var(--border);
-  padding: 1.25rem;
-  overflow-y: auto;
+.market-select {
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.8rem;
 }
 
-.settings-head {
-  display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem;
+.view {
+  display: none;
+  flex: 1;
+  padding: 0 0.9rem 4.5rem;
 }
 
-.settings-head h3 { font-size: 1.05rem; }
-  const INITIAL_BALANCE = 1000;
+.view.active {
+  display: block;
+}
 
-let payoutRate = 0.8;
-let settlementMode = "market";
-let balance = INITIAL_BALANCE;
-let asset = "bitcoin";
-let prices = [];
-let currentPrice = null;
+.chart-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem;
+}
 
-const balanceDisplay = document.getElementById("balanceDisplay");
-const resetBtn = document.getElementById("resetBtn");
-const openSettingsBtn = document.getElementById("openSettingsBtn");
+#tickChart {
+  width: 100%;
+  height: 210px;
+  display: block;
+}
+
+.digit-strip {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 0.25rem;
+  margin: 0.75rem 0;
+  text-align: center;
+}
+
+.digit-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.digit-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.digit-circle.even-d {
+  border-color: var(--green-bright);
+}
+
+.digit-circle.odd-d {
+  border-color: var(--red-bright);
+}
+
+.digit-pct {
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.mode-btn {
+  background: var(--bg-surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: var(--bg-card);
+  color: var(--text);
+  border-color: #3b826e;
+}
+
+.trade-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.stake-box,
+.metric-box,
+.martingale-row {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+}
+
+.stake-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stepper-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.stake-center {
+  text-align: center;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+.currency-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.currency-input input {
+  width: 76px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.currency-input input:focus {
+  outline: none;
+}
+
+.green-text {
+  color: var(--green-bright);
+}
+
+.red-text {
+  color: var(--red-bright);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.martingale-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.martingale-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.martingale-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  background: #2b463f;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+input:checked + .slider {
+  background: var(--green);
+}
+
+input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.btn-even,
+.btn-odd {
+  border: none;
+  border-radius: 10px;
+  padding: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn-even {
+  background: var(--green);
+}
+
+.btn-odd {
+  background: var(--red);
+}
+
+.status-line {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+  min-height: 1.1rem;
+}
+
+.info-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-top: 0.25rem;
+}
+
+.scanner-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+.stat-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem;
+  font-size: 0.82rem;
+}
+
+.positions-list {
+  list-style: none;
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.position-row {
+  display: flex;
+  justify-content: space-between;
+  background: var(--bg-card);
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.bottom-nav {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  padding: 0.45rem 0;
+}
+
+.nav-item {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem;
+  cursor: pointer;
+}
+
+.nav-item.active {
+  color: var(--green-bright);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 30;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.disclaimer {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+let balance = 1000;
+let activeContract = "Even/Odd";
+let mode = "Manual";
+let payoutMultiplier = 1.9;
+let currentPrice = 1.0902;
+let ticks = [];
+let digitCounts = Array(9).fill(0);
+let positions = [];
+let botTimer = null;
+
+const balancePill = document.getElementById("balancePill");
+const topupBtn = document.getElementById("topupBtn");
+const settingsBtn = document.getElementById("settingsBtn");
+const settingsModal = document.getElementById("settingsModal");
 const closeSettingsBtn = document.getElementById("closeSettingsBtn");
-const settingsDrawer = document.getElementById("settingsDrawer");
-const modeSelect = document.getElementById("modeSelect");
-const payoutInput = document.getElementById("payoutInput");
-const payoutLabel = document.getElementById("payoutLabel");
-const customBalanceInput = document.getElementById("customBalanceInput");
-const applyBalanceBtn = document.getElementById("applyBalanceBtn");
+const payoutSelect = document.getElementById("payoutSelect");
+const resetDemoBtn = document.getElementById("resetDemoBtn");
 
-const assetSelect = document.getElementById("assetSelect");
-const livePriceEl = document.getElementById("livePrice");
-const feedStatus = document.getElementById("feedStatus");
-const canvas = document.getElementById("priceChart");
+const contractTabs = document.getElementById("contractTabs");
+const marketSelect = document.getElementById("marketSelect");
+const canvas = document.getElementById("tickChart");
 const ctx = canvas.getContext("2d");
-const stakeInput = document.getElementById("stakeInput");
-const expirySelect = document.getElementById("expirySelect");
-const potentialReturn = document.getElementById("potentialReturn");
-const upBtn = document.getElementById("upBtn");
-const downBtn = document.getElementById("downBtn");
-const feedbackMsg = document.getElementById("feedbackMsg");
-const historyList = document.getElementById("historyList");
+const digitStrip = document.getElementById("digitStrip");
 
-const FALLBACK_BASE = { bitcoin: 85000, ethereum: 2800, solana: 160 };
+const manualModeBtn = document.getElementById("manualModeBtn");
+const botModeBtn = document.getElementById("botModeBtn");
+const minusStake = document.getElementById("minusStake");
+const plusStake = document.getElementById("plusStake");
+const baseStakeInput = document.getElementById("baseStakeInput");
+const targetProfitInput = document.getElementById("targetProfitInput");
+const stopLossInput = document.getElementById("stopLossInput");
+const martingaleToggle = document.getElementById("martingaleToggle");
+const primaryActionBtn = document.getElementById("primaryActionBtn");
+const secondaryActionBtn = document.getElementById("secondaryActionBtn");
+const statusLine = document.getElementById("statusLine");
 
-function updateBalanceUI() {
-  balanceDisplay.textContent = `$${balance.toFixed(2)}`;
-  customBalanceInput.value = Math.round(balance);
+const scannerStats = document.getElementById("scannerStats");
+const positionsList = document.getElementById("positionsList");
+const navItems = document.querySelectorAll(".nav-item");
+const views = document.querySelectorAll(".view");
+
+function formatMoney(val) {
+  return `$${val.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`;
 }
 
-function updatePayoutUI() {
-  const stake = Math.max(0, Number(stakeInput.value) || 0);
-  const pct = Math.round(payoutRate * 100);
-  payoutLabel.textContent = `${pct}%`;
-  const total = stake + stake * payoutRate;
-  potentialReturn.textContent = `$${total.toFixed(2)}`;
+function updateBalance() {
+  balancePill.textContent = `${formatMoney(balance)} \u25BE`;
+}
+
+function updateActionLabels() {
+  if (activeContract === "Even/Odd") {
+    primaryActionBtn.textContent = "Even";
+    secondaryActionBtn.textContent = "Odd";
+  } else if (activeContract === "Over/Under") {
+    primaryActionBtn.textContent = "Over 4";
+    secondaryActionBtn.textContent = "Under 5";
+  } else if (activeContract === "Matches") {
+    primaryActionBtn.textContent = "Matches 5";
+    secondaryActionBtn.textContent = "Differs 5";
+  } else {
+    primaryActionBtn.textContent = "Rise";
+    secondaryActionBtn.textContent = "Fall";
+  }
+}
+
+function renderDigitStrip() {
+  const total = digitCounts.reduce((a, b) => a + b, 0) || 1;
+  digitStrip.innerHTML = digitCounts
+    .map((count, d) => {
+      const pct = ((count / total) * 100).toFixed(1);
+      const parityClass = d % 2 === 0 ? "even-d" : "odd-d";
+      return `
+        <div class="digit-item">
+          <span class="digit-circle ${parityClass}">${d}</span>
+          <span class="digit-pct">${pct}%</span>
+        </div>
+      `;
+    })
+    .join("");
 }
 
 function drawChart() {
@@ -337,20 +770,37 @@ function drawChart() {
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  if (prices.length < 2) return;
+  if (ticks.length < 2) return;
 
-  const min = Math.min(...prices);
-  const max = Math.max(...prices);
-  const pad = 24;
-  const span = max - min || 1;
+  const min = Math.min(...ticks);
+  const max = Math.max(...ticks);
+  const span = max - min || 0.0005;
+  const rightPad = 56;
+  const vPad = 18;
 
-  ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "rgba(140, 179, 168, 0.14)";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#8cb3a8";
+  ctx.font = "11px monospace";
+
+  for (let i = 0; i <= 3; i++) {
+    const ratio = i / 3;
+    const y = vPad + ratio * (h - vPad * 2);
+    const labelVal = (max - ratio * span).toFixed(4);
+    ctx.beginPath();
+    ctx.moveTo(8, y);
+    ctx.lineTo(w - rightPad, y);
+    ctx.stroke();
+    ctx.fillText(labelVal, w - rightPad + 6, y + 4);
+  }
+
+  ctx.strokeStyle = "#e2ece9";
+  ctx.lineWidth = 2;
   ctx.beginPath();
 
-  prices.forEach((p, idx) => {
-    const x = pad + (idx / (prices.length - 1)) * (w - pad * 2);
-    const y = h - pad - ((p - min) / span) * (h - pad * 2);
+  ticks.forEach((val, idx) => {
+    const x = 8 + (idx / (ticks.length - 1)) * (w - rightPad - 12);
+    const y = h - vPad - ((val - min) / span) * (h - vPad * 2);
     if (idx === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   });
@@ -358,149 +808,195 @@ function drawChart() {
   ctx.stroke();
 }
 
-async function fetchLivePrice() {
-  try {
-    const res = await fetch(
-      `https://api.coingecko.com/api/v3/simple/price?ids=${asset}&vs_currencies=usd`,
-      { cache: "no-store" }
-    );
-    if (!res.ok) throw new Error("Network response not ok");
-    const data = await res.json();
-    const price = data?.[asset]?.usd;
-    if (typeof price !== "number") throw new Error("Invalid price");
+function pushSimulatedTick() {
+  const delta = (Math.random() - 0.5) * 0.0014;
+  currentPrice = Math.max(0.5, Number((currentPrice + delta).toFixed(4)));
+  ticks.push(currentPrice);
+  if (ticks.length > 70) ticks.shift();
 
-    currentPrice = price;
-    feedStatus.textContent = "Live Feed";
-  } catch {
-    const base = currentPrice ?? FALLBACK_BASE[asset] ?? 100;
-    const jitter = (Math.random() - 0.5) * 0.004 * base;
-    currentPrice = Math.max(0.01, base + jitter);
-    feedStatus.textContent = "Simulated Tick";
-  }
-
-  prices.push(currentPrice);
-  if (prices.length > 60) prices.shift();
-
-  livePriceEl.textContent = `$${currentPrice.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })}`;
+  const lastDigit = Number(currentPrice.toFixed(4).slice(-1)) % 9;
+  digitCounts[lastDigit] += 1;
 
   drawChart();
+  renderDigitStrip();
+  renderScanner();
 }
 
-function resolveOutcome(direction, entryPrice, exitPrice) {
-  if (settlementMode === "force-win") return true;
-  if (settlementMode === "force-loss") return false;
-  return (
-    (direction === "HIGHER" && exitPrice > entryPrice) ||
-    (direction === "LOWER" && exitPrice < entryPrice)
-  );
+function evaluateTrade(choice) {
+  const prevPrice = ticks.length > 1 ? ticks[ticks.length - 2] : currentPrice;
+  const lastDigit = Number(currentPrice.toFixed(4).slice(-1)) % 9;
+
+  if (activeContract === "Even/Odd") {
+    return choice === "primary" ? lastDigit % 2 === 0 : lastDigit % 2 !== 0;
+  }
+  if (activeContract === "Over/Under") {
+    return choice === "primary" ? lastDigit > 4 : lastDigit < 5;
+  }
+  if (activeContract === "Matches") {
+    return choice === "primary" ? lastDigit === 5 : lastDigit !== 5;
+  }
+  return choice === "primary" ? currentPrice >= prevPrice : currentPrice < prevPrice;
 }
 
-function placeDemoTrade(direction) {
-  const stake = Number(stakeInput.value);
-  const seconds = Number(expirySelect.value);
-
-  if (!currentPrice) {
-    feedbackMsg.textContent = "Waiting for price feed...";
-    return;
-  }
-  if (!Number.isFinite(stake) || stake <= 0) {
-    feedbackMsg.textContent = "Enter a valid positive stake.";
-    return;
-  }
+function placeDemoOrder(choice) {
+  let stake = Math.max(1, Number(baseStakeInput.value) || 10);
   if (stake > balance) {
-    feedbackMsg.textContent = "Insufficient virtual balance.";
+    statusLine.textContent = "Insufficient virtual balance. Tap + Demo Top-Up.";
     return;
   }
 
-  balance -= stake;
-  updateBalanceUI();
+  const won = evaluateTrade(choice);
+  const net = won ? Number((stake * (payoutMultiplier - 1)).toFixed(2)) : -stake;
+  balance = Math.max(0, Number((balance + net).toFixed(2)));
+  updateBalance();
 
-  const entryPrice = currentPrice;
-  const symbol = assetSelect.options[assetSelect.selectedIndex].text.split(" ")[0];
-  feedbackMsg.textContent = `Opened ${direction} on ${symbol} at $${entryPrice.toFixed(2)} (${seconds}s)...`;
+  const label = choice === "primary" ? primaryActionBtn.textContent : secondaryActionBtn.textContent;
+  positions.unshift({
+    market: marketSelect.value,
+    contract: `${activeContract} (${label})`,
+    stake,
+    net,
+    time: new Date().toLocaleTimeString()
+  });
+  renderPositions();
 
-  setTimeout(() => {
-    const exitPrice = currentPrice ?? entryPrice;
-    const won = resolveOutcome(direction, entryPrice, exitPrice);
-    const profit = stake * payoutRate;
-    const payout = won ? stake + profit : 0;
+  statusLine.textContent = won
+    ? `Demo Win (+${formatMoney(net)}) on ${label}`
+    : `Demo Loss (${formatMoney(net)}) on ${label}`;
 
-    balance += payout;
-    updateBalanceUI();
-
-    const li = document.createElement("li");
-    li.className = "history-item";
-    li.innerHTML = `
-      <span>${symbol} ${direction} ($${stake.toFixed(0)})</span>
-      <span class="${won ? "win" : "loss"}">${won ? `+$${profit.toFixed(2)}` : `-$${stake.toFixed(2)}`}</span>
-    `;
-    historyList.prepend(li);
-    feedbackMsg.textContent = won
-      ? `Won! Exit $${exitPrice.toFixed(2)} vs Entry $${entryPrice.toFixed(2)}.`
-      : `Lost. Exit $${exitPrice.toFixed(2)} vs Entry $${entryPrice.toFixed(2)}.`;
-  }, seconds * 1000);
+  if (!won && martingaleToggle.checked) {
+    const nextStake = Math.min(balance || stake * 2, stake * 2);
+    if (nextStake >= 1) baseStakeInput.value = nextStake;
+  }
 }
 
-openSettingsBtn.addEventListener("click", () => {
-  settingsDrawer.hidden = false;
+function renderScanner() {
+  const total = digitCounts.reduce((a, b) => a + b, 0) || 1;
+  const evenCount = digitCounts.filter((_, i) => i % 2 === 0).reduce((a, b) => a + b, 0);
+  const oddCount = total - evenCount;
+  scannerStats.innerHTML = `
+    <div class="stat-tile"><strong>Ticks Sampled</strong><br />${total}</div>
+    <div class="stat-tile"><strong>Latest Price</strong><br />${currentPrice.toFixed(4)}</div>
+    <div class="stat-tile"><strong>Even Share</strong><br />${((evenCount / total) * 100).toFixed(1)}%</div>
+    <div class="stat-tile"><strong>Odd Share</strong><br />${((oddCount / total) * 100).toFixed(1)}%</div>
+  `;
+}
+
+function renderPositions() {
+  if (!positions.length) {
+    positionsList.innerHTML = `<li class="muted">No demo trades placed yet.</li>`;
+    return;
+  }
+  positionsList.innerHTML = positions
+    .slice(0, 15)
+    .map(
+      (p) => `
+      <li class="position-row">
+        <span>${p.contract} &bull; ${p.market}</span>
+        <span class="${p.net >= 0 ? "green-text" : "red-text"}">${p.net >= 0 ? "+" : ""}${formatMoney(p.net)}</span>
+      </li>
+    `
+    )
+    .join("");
+}
+
+function toggleBotLoop() {
+  clearInterval(botTimer);
+  if (mode !== "Bot") return;
+  let sessionNet = 0;
+  const target = Math.max(1, Number(targetProfitInput.value) || 20);
+  const stop = Math.max(1, Number(stopLossInput.value) || 15);
+
+  botTimer = setInterval(() => {
+    const before = balance;
+    placeDemoOrder(Math.random() < 0.5 ? "primary" : "secondary");
+    sessionNet += balance - before;
+
+    if (sessionNet >= target || Math.abs(Math.min(0, sessionNet)) >= stop || balance <= 0) {
+      clearInterval(botTimer);
+      mode = "Manual";
+      manualModeBtn.classList.add("active");
+      botModeBtn.classList.remove("active");
+      statusLine.textContent = "Demo bot stopped (target/stop reached).";
+    }
+  }, 2000);
+}
+
+contractTabs.addEventListener("click", (e) => {
+  const pill = e.target.closest(".contract-pill");
+  if (!pill) return;
+  activeContract = pill.dataset.contract;
+  contractTabs.querySelectorAll(".contract-pill").forEach((el) => {
+    el.classList.toggle("active", el === pill);
+  });
+  updateActionLabels();
+});
+
+manualModeBtn.addEventListener("click", () => {
+  mode = "Manual";
+  manualModeBtn.classList.add("active");
+  botModeBtn.classList.remove("active");
+  clearInterval(botTimer);
+  statusLine.textContent = "Manual mode active.";
+});
+
+botModeBtn.addEventListener("click", () => {
+  mode = "Bot";
+  botModeBtn.classList.add("active");
+  manualModeBtn.classList.remove("active");
+  statusLine.textContent = "Demo bot running...";
+  toggleBotLoop();
+});
+
+minusStake.addEventListener("click", () => {
+  baseStakeInput.value = Math.max(1, (Number(baseStakeInput.value) || 10) - 1);
+});
+
+plusStake.addEventListener("click", () => {
+  baseStakeInput.value = (Number(baseStakeInput.value) || 10) + 1;
+});
+
+primaryActionBtn.addEventListener("click", () => placeDemoOrder("primary"));
+secondaryActionBtn.addEventListener("click", () => placeDemoOrder("secondary"));
+
+topupBtn.addEventListener("click", () => {
+  balance = Number((balance + 500).toFixed(2));
+  updateBalance();
+  statusLine.textContent = "Added $500.00 virtual practice credits.";
+});
+
+settingsBtn.addEventListener("click", () => {
+  settingsModal.hidden = false;
 });
 
 closeSettingsBtn.addEventListener("click", () => {
-  settingsDrawer.hidden = true;
+  settingsModal.hidden = true;
 });
 
-settingsDrawer.addEventListener("click", (e) => {
-  if (e.target === settingsDrawer) settingsDrawer.hidden = true;
+payoutSelect.addEventListener("change", (e) => {
+  payoutMultiplier = Number(e.target.value) || 1.9;
 });
 
-modeSelect.addEventListener("change", (e) => {
-  settlementMode = e.target.value;
-  feedbackMsg.textContent = `Demo mode set to: ${e.target.options[e.target.selectedIndex].text}`;
+resetDemoBtn.addEventListener("click", () => {
+  balance = 1000;
+  positions = [];
+  updateBalance();
+  renderPositions();
+  settingsModal.hidden = true;
+  statusLine.textContent = "Virtual balance reset to $1,000.00.";
 });
 
-payoutInput.addEventListener("change", (e) => {
-  const val = Math.min(95, Math.max(10, Number(e.target.value) || 80));
-  e.target.value = val;
-  payoutRate = val / 100;
-  updatePayoutUI();
+navItems.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const targetId = btn.dataset.view;
+    navItems.forEach((b) => b.classList.toggle("active", b === btn));
+    views.forEach((v) => v.classList.toggle("active", v.id === targetId));
+  });
 });
 
-applyBalanceBtn.addEventListener("click", () => {
-  const nextBal = Number(customBalanceInput.value);
-  if (!Number.isFinite(nextBal) || nextBal < 0) {
-    feedbackMsg.textContent = "Enter a valid non-negative balance.";
-    return;
-  }
-  balance = nextBal;
-  updateBalanceUI();
-  feedbackMsg.textContent = `Virtual balance set to $${balance.toFixed(2)}.`;
-});
-
-assetSelect.addEventListener("change", () => {
-  asset = assetSelect.value;
-  prices = [];
-  currentPrice = null;
-  fetchLivePrice();
-});
-
-stakeInput.addEventListener("input", updatePayoutUI);
-upBtn.addEventListener("click", () => placeDemoTrade("HIGHER"));
-downBtn.addEventListener("click", () => placeDemoTrade("LOWER"));
-resetBtn.addEventListener("click", () => {
-  balance = INITIAL_BALANCE;
-  historyList.innerHTML = "";
-  feedbackMsg.textContent = "Virtual balance reset to $1,000.00.";
-  updateBalanceUI();
-});
-
-updateBalanceUI();
-updatePayoutUI();
-fetchLivePrice();
-setInterval(fetchLivePrice, 5000);
-    
-  <script src="script.js"></script>
-</body>
-</html>
+for (let i = 0; i < 35; i++) pushSimulatedTick();
+updateBalance();
+updateActionLabels();
+renderPositions();
+setInterval(pushSimulatedTick, 1200);
+  
