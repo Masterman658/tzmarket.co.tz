@@ -1,32 +1,1390 @@
 <!DOCTYPE html>
 <html lang="sw">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TzMarket TZ</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#041d16;color:#fff;padding:12px;padding-bottom:90px}
-header{display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:900;font-size:22px}.logo span{color:#00e5b0}
-.balance{background:#123a2d;padding:6px 12px;border-radius:20px}
-.livebar{display:flex;justify-content:space-between;padding:10px 0;font-size:13px;color:#7fb89a}
-/* CHART - CSS ANIMATION, INASOGEA KILA WAKATI */
-#chartBox{display:flex;align-items:flex-end;gap:3px;height:220px;background:#072d22;padding:10px;border-radius:12px;overflow:hidden}
-.bar{flex:1;border-radius:4px 4px 0 0;animation:move 1.2s ease-in-out infinite alternate}
-@keyframes move{from{height:30px}to{height:200px}}
-.bar:nth-child(1){background:#00ff9d;animation-delay:0s}
-.bar:nth-child(2){background:#ff4d4d;animation-delay:.1s}
-.bar:nth-child(3){background:#00ff9d;animation-delay:.2s}
-.bar:nth-child(4){background:#ff4d4d;animation-delay:.3s}
-.bar:nth-child(5){background:#00ff9d;animation-delay:.4s}
-.bar:nth-child(6){background:#ff4d4d;animation-delay:.5s}
-.bar:nth-child(7){background:#00ff9d;animation-delay:.6s}
-.bar:nth-child(8){background:#ff4d4d;animation-delay:.7s}
-.bar:nth-child(9){background:#00ff9d;animation-delay:.8s}
-.bar:nth-child(10){background:#ff4d4d;animation-delay:.9s}
-.bar:nth-child(11){background:#00ff9d;animation-delay:1s}
-.bar:nth-child(12){background:#ff4d4d;animation-delay:1.1s}
-.bar:nth-child(13){background:#00ff9d;animation-delay:.2s}
-.bar:nth-child(14){background:#ff4d4d;animation-delay:.4s}
-.bar:nth-child(15){background:#00ff
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIMBABET | Aviator & OptimaPay Global</title>
+  <style>
+    :root {
+      --bg-main: #0b0d14;
+      --bg-card: #141824;
+      --bg-input: #1d2233;
+      --accent-red: #e51937;
+      --accent-green: #28a745;
+      --accent-orange: #f59e0b;
+      --accent-purple: #8b5cf6;
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --border: #262d42;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: #10131d;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      color: var(--accent-red);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand span { color: #fff; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .balance-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #4ade80;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .btn-green { background: var(--accent-green); }
+    .btn-red { background: var(--accent-red); }
+    .btn-orange { background: var(--accent-orange); color: #111; }
+    .btn-purple { background: var(--accent-purple); }
+    .btn-dark { background: var(--bg-input); border: 1px solid var(--border); }
+
+    .history-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #0e111a;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .history-bar::-webkit-scrollbar { display: none; }
+
+    .mult-chip {
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #1b2030;
+    }
+
+    .mult-low { color: #38bdf8; }
+    .mult-mid { color: #c084fc; }
+    .mult-high { color: #f43f5e; }
+
+    main {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Live Flight-Tracking Predictor */
+    .predictor-bar {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.2), rgba(229, 25, 55, 0.16));
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pred-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pred-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .pred-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .pred-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pred-live {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .pred-exact {
+      background: #1e1b4b;
+      border: 1px solid #8b5cf6;
+      color: #c4b5fd;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .pred-track {
+      position: relative;
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: visible;
+      margin-top: 2px;
+    }
+
+    .pred-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8b5cf6, #e51937);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .pred-plane-marker {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      transform: translate(-50%, -50%);
+      font-size: 0.95rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 6px rgba(255,255,255,0.65));
+      transition: left 0.08s linear;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      background: radial-gradient(circle at 20% 80%, #24132d 0%, #0d1019 65%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      height: 230px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#aviatorCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-overlay {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .multiplier-display {
+      font-size: 3rem;
+      font-weight: 900;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.75);
+    }
+
+    .status-label {
+      margin-top: 4px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .flew-away { color: var(--accent-red) !important; }
+
+    .progress-bar-wrap {
+      width: 180px;
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 99px;
+      margin: 10px auto 0;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent-red);
+      width: 100%;
+      transition: width 0.1s linear;
+    }
+
+    .bet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .bet-grid { grid-template-columns: 1fr; }
+    }
+
+    .bet-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bet-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .auto-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .auto-row input[type="number"] {
+      width: 68px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .bet-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .amount-box { display: flex; flex-direction: column; gap: 6px; }
+
+    .amount-input-group {
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .amount-input-group button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 8px 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .amount-input-group input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .quick-amounts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .quick-amounts button {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      color: #fff;
+      background: var(--accent-green);
+    }
+
+    .action-btn small { font-size: 0.78rem; font-weight: 700; margin-top: 2px; }
+    .action-btn.cancel { background: var(--accent-red); }
+    .action-btn.cashout { background: var(--accent-orange); color: #111; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" id="secretTrigger">SIMBA<span>BET</span></div>
+    <div class="header-actions">
+      <div class="balance-pill" id="balanceDisplay">KES 0.00</div>
+      <button class="btn btn-green" onclick="openModal('depositModal')">Weka Pesa</button>
+      <button class="btn btn-dark" onclick="openModal('withdrawModal')">Toa Pesa</button>
+      <button class="btn btn-red" id="authBtn" onclick="openAuthModal()">Ingia / Jisajili</button>
+    </div>
+  </header>
+
+  <div class="history-bar" id="historyBar"></div>
+
+  <main>
+    <div class="predictor-bar">
+      <div class="pred-top">
+        <div class="pred-left">
+          <span class="pred-dot"></span>
+          <span>PREDICTOR ACTIVE:</span>
+          <span id="predictorQueueText" style="color:#cbd5e1;font-size:0.78rem;"></span>
+        </div>
+        <div class="pred-badges">
+          <div class="pred-live" id="predictorFlightLive">Flight: 1.00x</div>
+          <div class="pred-exact" id="predictorExactValue">Exact: 2.45x</div>
+        </div>
+      </div>
+      <div class="pred-track">
+        <div class="pred-fill" id="predProgressFill"></div>
+        <div class="pred-plane-marker" id="predPlaneMarker">✈️</div>
+      </div>
+    </div>
+
+    <div class="stage-wrapper">
+      <canvas id="aviatorCanvas"></canvas>
+      <div class="stage-overlay">
+        <div class="multiplier-display" id="multiplierDisplay">1.00x</div>
+        <div class="status-label" id="statusLabel">INATAYARISHA MZUNGUKO...</div>
+        <div class="progress-bar-wrap" id="waitBarWrap">
+          <div class="progress-bar-fill" id="waitBarFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bet-grid">
+      <div class="bet-card">
+        <div class="bet-card-top">
+          <span>Mweka Dau 1</span>
+          <div class="auto-row">
+            <input type="checkbox" id="autoCheck1" />
+            <label for="autoCheck1">Auto</label>
+            <input type="number" id="autoVal1" value="2.00" step="0.10" min="1.10" />
+          </div>
+        </div>
+        <div class="bet-controls">
+          <div class="amount-box">
+            <div class="amount-input-group">
+              <button onclick="adjustBet(1, -10)">-</button>
+              <input type="number" id="betInput1" value="50" min="10" />
+              <button onclick="adjustBet(1, 10)">+</button>
+            </div>
+            <div class="quick-amounts">
+              <button onclick="setBet(1, 50)">50</button>
+              <button onclick="setBet(1, 100)">100</button>
+              <button onclick="setBet(1, 500)">500</button>
+              <button onclick="setBet(1, 1000)">1,000</button>
+            </div>
+          </div>
+          <button class="action-btn" id="betBtn1" onclick="handleBetAction(1)">
+            WEKA DAU
+            <small id="betBtnSub1">50.00</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="bet-card">
+        <div class="bet-card-top">
+          <span>Mweka Dau 2</span>
+          <div class="auto-row">
+            <input type="checkbox" id="autoCheck2" />
+            <label for="autoCheck2">Auto</label>
+            <input type="number" id="autoVal2" value="3.00" step="0.10" min="1.10" />
+          </div>
+        </div>
+        <div class="bet-controls">
+          <div class="amount-box">
+            <div class="amount-input-group">
+              <button onclick="adjustBet(2, -10)">-</button>
+              <input type="number" id="betInput2" value="100" min="10" />
+              <button onclick="adjustBet(2, 10)">+</button>
+            </div>
+            <div class="quick-amounts">
+              <button onclick="setBet(2, 100)">100</button>
+              <button onclick="setBet(2, 200)">200</button>
+              <button onclick="setBet(2, 500)">500</button>
+              <button onclick="setBet(2, 2000)">2,000</button>
+            </div>
+          </div>
+          <button class="action-btn" id="betBtn2" onclick="handleBetAction(2)">
+            WEKA DAU
+            <small id="betBtnSub2">100.00</small>
+          </button>
+        </div>
+      </div>
+    </div>
+            </main>
+          <style>
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #141826;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .close-x {
+      background: var(--bg-input);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .field input, .field select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .info-box {
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: #ddd6fe;
+      line-height: 1.45;
+    }
+    .stk-box {
+      text-align: center;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .countdown-ring {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .countdown-ring svg { transform: rotate(-90deg); width: 124px; height: 124px; }
+    .countdown-ring circle { fill: none; stroke-width: 8; }
+    .ring-bg { stroke: #252b40; }
+    .ring-fg {
+      stroke: var(--accent-purple);
+      stroke-linecap: round;
+      stroke-dasharray: 326.72;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear;
+    }
+    .countdown-number {
+      position: absolute;
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: #a78bfa;
+    }
+    .pin-alert {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      width: 100%;
+    }
+    .admin-section {
+      background: #101420;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .admin-section h4 { font-size: 0.88rem; color: #f59e0b; }
+    .tx-list {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+    .tx-item {
+      background: var(--bg-input);
+      padding: 8px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 200;
+      display: none;
+    }
+  </style>
+
+  <div class="modal-backdrop" id="depositModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Weka Pesa — OptimaPay Global</h3>
+        <button class="close-x" onclick="closeModal('depositModal')">✕</button>
+      </div>
+      <div class="info-box" id="depositGatewaySummary">
+        OptimaPay Global Gateway • Sarafu: <strong>KES</strong>
+      </div>
+      <div class="field">
+        <label>Namba ya Simu ya Mteja (phone)</label>
+        <input type="tel" id="depPhone" placeholder="Mfano: 254712345678 au 2557..." />
+      </div>
+      <div class="field">
+        <label>Kiasi cha Kuweka (amount — <span class="currLabel">KES</span>)</label>
+        <input type="number" id="depAmount" value="200" min="10" />
+      </div>
+      <div class="field">
+        <label>Maelezo ya Muamala (description)</label>
+        <input type="text" id="depDescription" value="SIMBABET Wallet Deposit" />
+      </div>
+      <button class="btn btn-purple" style="padding:12px;font-size:0.95rem;" onclick="startStkPromptOnly()">
+        Tuma Prompt (60s)
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="stkModal">
+    <div class="modal-card">
+      <div class="stk-box">
+        <h3 style="font-size:1.2rem;">STK Push Sent</h3>
+        <div class="countdown-ring">
+          <svg viewBox="0 0 124 124">
+            <circle class="ring-bg" cx="62" cy="62" r="52"></circle>
+            <circle class="ring-fg" id="stkRingProgress" cx="62" cy="62" r="52"></circle>
+          </svg>
+          <div class="countdown-number" id="stkSecondsText">60</div>
+        </div>
+        <div class="pin-alert" id="stkCustomerDetail">
+          Angalia simu yako kwa ajili ya PIN prompt ya malipo.
+        </div>
+        <p style="font-size:0.88rem;color:#e2e8f0;line-height:1.45;">
+          Ingiza <strong>PIN</strong> yako kwenye simu na ubonyeze <strong>OK</strong>.<br/>
+          <span style="color:var(--text-muted);font-size:0.8rem;" id="stkSubStatus">Inasubiri PIN yako kwenye simu...</span>
+        </p>
+        <button class="btn btn-dark" style="width:100%;padding:10px;" onclick="cancelStkModal()">
+          Funga
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="withdrawModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Toa Pesa</h3>
+        <button class="close-x" onclick="closeModal('withdrawModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Namba ya Simu ya Kupokea</label>
+        <input type="tel" id="withPhone" placeholder="2547..." />
+      </div>
+      <div class="field">
+        <label>Kiasi cha Kutoa (<span class="currLabel">KES</span>)</label>
+        <input type="number" id="withAmount" value="200" min="50" />
+      </div>
+      <button class="btn btn-orange" style="padding:12px;" onclick="submitWithdraw()">Omba Kutoa Pesa</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="authTitle">Akaunti ya SIMBABET</h3>
+        <button class="close-x" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <div id="loggedOutView" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="field">
+          <label>Namba ya Simu</label>
+          <input type="tel" id="authPhone" placeholder="0712345678" />
+        </div>
+        <div class="field">
+          <label>Nenosiri</label>
+          <input type="password" id="authPass" placeholder="••••••" />
+        </div>
+        <button class="btn btn-green" style="padding:11px;" onclick="loginOrRegister()">Ingia / Jisajili</button>
+      </div>
+      <div id="loggedInView" style="display:none;flex-direction:column;gap:10px;">
+        <div class="info-box" id="userProfileInfo"></div>
+        <button class="btn btn-red" style="padding:10px;" onclick="logoutUser()">Toka (Logout)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="passcodeModal">
+    <div class="modal-card" style="max-width:340px;">
+      <div class="modal-header">
+        <h3>Uthibitisho wa Admin</h3>
+        <button class="close-x" onclick="closeModal('passcodeModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Ingiza Passcode ya Tarafa 6</label>
+        <input type="password" id="adminPassInput" maxlength="6" placeholder="••••••" style="text-align:center;font-size:1.3rem;letter-spacing:6px;" />
+      </div>
+      <button class="btn btn-orange" style="padding:10px;" onclick="verifyAdminPasscode()">Fungua Paneli</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-header">
+        <h3>Paneli ya Siri — SIMBABET</h3>
+        <button class="close-x" onclick="closeModal('adminModal')">✕</button>
+      </div>
+
+      <div class="admin-section">
+        <h4>1. Vizidisho 3 Vifuatavyo (Predictor Exact)</h4>
+        <div class="field">
+          <label>Mzunguko Unaofuata (1 — Exact)</label>
+          <input type="number" id="nextMult1" step="0.01" min="1.00" placeholder="Mfano: 2.45" />
+        </div>
+        <div class="field">
+          <label>Mzunguko wa 2</label>
+          <input type="number" id="nextMult2" step="0.01" min="1.00" placeholder="Mfano: 1.35" />
+        </div>
+        <div class="field">
+          <label>Mzunguko wa 3</label>
+          <input type="number" id="nextMult3" step="0.01" min="1.00" placeholder="Mfano: 8.90" />
+        </div>
+        <button class="btn btn-green" onclick="saveNextMultipliers()">Hifadhi Vizidisho</button>
+      </div>
+
+      <div class="admin-section">
+        <h4>2. OptimaPay Global Gateway Requirements</h4>
+        <div class="field">
+          <label>Sarafu (Currency — OptimaPay Global)</label>
+          <select id="adminCurrency">
+            <option value="KES">KES (Kenya)</option>
+            <option value="TZS">TZS (Tanzania)</option>
+            <option value="UGX">UGX (Uganda)</option>
+            <option value="ZMW">ZMW (Zambia)</option>
+            <option value="RWF">RWF (Rwanda)</option>
+            <option value="NGN">NGN (Nigeria)</option>
+            <option value="GHS">GHS (Ghana)</option>
+            <option value="ZAR">ZAR (South Africa)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Payment Account ID (payment_account_id)</label>
+          <input type="text" id="optimaAccountIdInput" placeholder="Mfano: 17" />
+        </div>
+        <div class="field">
+          <label>Reference Prefix (reference)</label>
+          <input type="text" id="optimaRefPrefixInput" placeholder="Mfano: SIMBA_REF" />
+        </div>
+        <div class="field">
+          <label>Default Description (description)</label>
+          <input type="text" id="optimaDescInput" placeholder="Mfano: SIMBABET Deposit" />
+        </div>
+        <div class="field">
+          <label>Public X-API-KEY (Usiweke X-API-SECRET kwenye faili la umma)</label>
+          <input type="text" id="optimaPublicKeyInput" placeholder="Public API Key yako" />
+        </div>
+        <button class="btn btn-purple" onclick="savePaymentSettings()">Hifadhi OptimaPay Global</button>
+      </div>
+
+      <div class="admin-section">
+        <h4>3. Toa Bonasi kwa Mteja</h4>
+        <div class="field">
+          <label>Namba ya Simu ya Mteja</label>
+          <input type="tel" id="bonusPhone" placeholder="0712345678" />
+        </div>
+        <div class="field">
+          <label>Kiasi cha Bonasi</label>
+          <input type="number" id="bonusAmount" value="100" min="1" />
+        </div>
+        <div class="field">
+          <label>Maelezo ya Bonasi</label>
+          <input type="text" id="bonusNote" value="Bonasi ya Karibu SIMBABET" />
+        </div>
+        <button class="btn btn-orange" onclick="awardBonus()">Tuma Bonasi</button>
+      </div>
+
+      <div class="admin-section">
+        <h4>4. Orodha ya Maombi ya Malipo (OptimaPay)</h4>
+        <div class="tx-list" id="adminTxList">Hakuna maombi yaliyorekodiwa bado.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+      const STORAGE_KEY = 'simbabet_optimapay_global_flight_pred_v3';
+    const ADMIN_PASS = '979254';
+
+    let state = {
+      currency: 'KES',
+      optimaAccountId: '',
+      optimaRefPrefix: 'SIMBA',
+      optimaDesc: 'SIMBABET Wallet Deposit',
+      optimaPublicKey: '',
+      currentUser: null,
+      users: {},
+      history: [2.14, 1.08, 5.62, 1.45, 3.20, 1.92, 11.40, 1.22],
+      plannedMultipliers: [2.45, 3.10, 1.85],
+      deposits: []
+    };
+
+    let lockedRoundMultiplier = 2.45;
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) state = { ...state, ...saved };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toastBox');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function getBalance() {
+      if (!state.currentUser || !state.users[state.currentUser]) return 0;
+      return state.users[state.currentUser].balance || 0;
+    }
+
+    function setBalance(val) {
+      if (!state.currentUser) return;
+      state.users[state.currentUser].balance = Math.max(0, Number(val.toFixed(2)));
+      saveState();
+      updateUI();
+    }
+
+    function getExactTargetValue() {
+      if (Array.isArray(state.plannedMultipliers) && state.plannedMultipliers.length > 0) {
+        return Math.max(1.00, Number(state.plannedMultipliers[0]));
+      }
+      if (gamePhase === 'FLYING') {
+        return Math.max(1.00, Number(targetCrash || lockedRoundMultiplier || 1.85));
+      }
+      return Math.max(1.00, Number(lockedRoundMultiplier || 1.85));
+    }
+
+    function syncLiveFlightPredictor() {
+      const exactVal = getExactTargetValue();
+      const flightVal = gamePhase === 'FLYING' ? currentMultiplier : (gamePhase === 'CRASHED' ? targetCrash : 1.00);
+
+      document.getElementById('predictorFlightLive').textContent = `Flight: ${flightVal.toFixed(2)}x`;
+      document.getElementById('predictorExactValue').textContent = `Exact: ${exactVal.toFixed(2)}x`;
+
+      const upcoming = (Array.isArray(state.plannedMultipliers) && state.plannedMultipliers.length > 0)
+        ? state.plannedMultipliers.map(v => `${Number(v).toFixed(2)}x`).join(' → ')
+        : `Target: ${exactVal.toFixed(2)}x`;
+      document.getElementById('predictorQueueText').textContent = upcoming;
+
+      let pct = 0;
+      if (gamePhase === 'FLYING') {
+        const denom = Math.max(0.25, exactVal - 1.00);
+        pct = Math.max(0, Math.min(100, ((flightVal - 1.00) / denom) * 100));
+      } else if (gamePhase === 'CRASHED') {
+        pct = 100;
+      }
+
+      document.getElementById('predProgressFill').style.width = `${pct}%`;
+      document.getElementById('predPlaneMarker').style.left = `${pct}%`;
+    }
+
+    function updateUI() {
+      document.getElementById('balanceDisplay').textContent =
+        `${state.currency} ${getBalance().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      document.querySelectorAll('.currLabel').forEach(el => el.textContent = state.currency);
+
+      const summary = document.getElementById('depositGatewaySummary');
+      summary.innerHTML =
+        `OptimaPay Global • Sarafu: <strong>${state.currency}</strong>` +
+        (state.optimaAccountId ? ` • Account ID: <strong>${state.optimaAccountId}</strong>` : '');
+
+      const descInput = document.getElementById('depDescription');
+      if (descInput && !descInput.dataset.touched && state.optimaDesc) {
+        descInput.value = state.optimaDesc;
+      }
+
+      const authBtn = document.getElementById('authBtn');
+      if (state.currentUser) {
+        authBtn.textContent = state.currentUser;
+        authBtn.className = 'btn btn-dark';
+      } else {
+        authBtn.textContent = 'Ingia / Jisajili';
+        authBtn.className = 'btn btn-red';
+      }
+
+      const hb = document.getElementById('historyBar');
+      hb.innerHTML = state.history.slice(0, 18).map(m => {
+        const cls = m < 2 ? 'mult-low' : (m < 10 ? 'mult-mid' : 'mult-high');
+        return `<span class="mult-chip ${cls}">${m.toFixed(2)}x</span>`;
+      }).join('');
+
+      syncLiveFlightPredictor();
+      updateBetButtonsUI();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const descEl = document.getElementById('depDescription');
+      if (descEl) descEl.addEventListener('input', () => { descEl.dataset.touched = '1'; });
+    });
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    let tapCount = 0;
+    let tapTimer = null;
+    document.getElementById('secretTrigger').addEventListener('click', () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1000);
+      if (tapCount >= 3) {
+        tapCount = 0;
+        document.getElementById('adminPassInput').value = '';
+        openModal('passcodeModal');
+      }
+    });
+
+    function verifyAdminPasscode() {
+      const val = document.getElementById('adminPassInput').value.trim();
+      if (val === ADMIN_PASS) {
+        closeModal('passcodeModal');
+        populateAdminModal();
+        openModal('adminModal');
+      } else {
+        showToast('Passcode si sahihi!');
+      }
+    }
+
+    function populateAdminModal() {
+      document.getElementById('nextMult1').value = state.plannedMultipliers[0] || '';
+      document.getElementById('nextMult2').value = state.plannedMultipliers[1] || '';
+      document.getElementById('nextMult3').value = state.plannedMultipliers[2] || '';
+      document.getElementById('adminCurrency').value = state.currency || 'KES';
+      document.getElementById('optimaAccountIdInput').value = state.optimaAccountId || '';
+      document.getElementById('optimaRefPrefixInput').value = state.optimaRefPrefix || 'SIMBA';
+      document.getElementById('optimaDescInput').value = state.optimaDesc || 'SIMBABET Wallet Deposit';
+      document.getElementById('optimaPublicKeyInput').value = state.optimaPublicKey || '';
+      renderAdminDeposits();
+    }
+
+    function saveNextMultipliers() {
+      const m1 = parseFloat(document.getElementById('nextMult1').value);
+      const m2 = parseFloat(document.getElementById('nextMult2').value);
+      const m3 = parseFloat(document.getElementById('nextMult3').value);
+      state.plannedMultipliers = [m1, m2, m3].filter(v => !isNaN(v) && v >= 1.0);
+      if (state.plannedMultipliers.length > 0) {
+        lockedRoundMultiplier = Number(state.plannedMultipliers[0]);
+      }
+      saveState();
+      syncLiveFlightPredictor();
+      showToast('Vizidisho vya Predictor (Exact) vimehifadhiwa!');
+    }
+
+    function savePaymentSettings() {
+      state.currency = document.getElementById('adminCurrency').value;
+      state.optimaAccountId = document.getElementById('optimaAccountIdInput').value.trim();
+      state.optimaRefPrefix = document.getElementById('optimaRefPrefixInput').value.trim() || 'SIMBA';
+      state.optimaDesc = document.getElementById('optimaDescInput').value.trim() || 'SIMBABET Wallet Deposit';
+      state.optimaPublicKey = document.getElementById('optimaPublicKeyInput').value.trim();
+      saveState();
+      updateUI();
+      showToast('Mipangilio ya OptimaPay Global imehifadhiwa!');
+    }
+
+    function awardBonus() {
+      const phone = document.getElementById('bonusPhone').value.trim();
+      const amt = parseFloat(document.getElementById('bonusAmount').value);
+      const note = document.getElementById('bonusNote').value.trim() || 'Bonasi';
+      if (!phone || isNaN(amt) || amt <= 0) {
+        showToast('Weka namba sahihi na kiasi cha bonasi.');
+        return;
+      }
+      if (!state.users[phone]) state.users[phone] = { password: '', balance: 0 };
+      state.users[phone].balance += amt;
+      state.deposits.unshift({
+        phone,
+        amount: amt,
+        ref: `BONUS_${Date.now().toString().slice(-5)}`,
+        method: `Bonasi (${note})`,
+        time: new Date().toLocaleTimeString()
+      });
+      saveState();
+      updateUI();
+      renderAdminDeposits();
+      showToast(`Bonasi ya ${state.currency} ${amt} imetumwa kwa ${phone}`);
+    }
+
+    function renderAdminDeposits() {
+      const list = document.getElementById('adminTxList');
+      if (!state.deposits.length) {
+        list.textContent = 'Hakuna maombi yaliyorekodiwa bado.';
+        return;
+      }
+      list.innerHTML = state.deposits.map(d => `
+        <div class="tx-item">
+          <div>
+            <strong>${d.phone}</strong> • ${d.ref || ''}<br/>
+            <span style="color:var(--text-muted)">${d.method} • ${d.time}</span>
+          </div>
+          <strong style="color:#4ade80">${state.currency} ${Number(d.amount).toFixed(2)}</strong>
+        </div>
+      `).join('');
+    }
+
+    function openAuthModal() {
+      if (state.currentUser) {
+        document.getElementById('loggedOutView').style.display = 'none';
+        document.getElementById('loggedInView').style.display = 'flex';
+        document.getElementById('userProfileInfo').innerHTML =
+          `Namba ya Simu: <strong>${state.currentUser}</strong><br/>Salio: <strong>${state.currency} ${getBalance().toFixed(2)}</strong>`;
+      } else {
+        document.getElementById('loggedOutView').style.display = 'flex';
+        document.getElementById('loggedInView').style.display = 'none';
+      }
+      openModal('authModal');
+    }
+
+    function loginOrRegister() {
+      const phone = document.getElementById('authPhone').value.trim();
+      const pass = document.getElementById('authPass').value.trim();
+      if (!phone) {
+        showToast('Ingiza namba yako ya simu.');
+        return;
+      }
+      if (!state.users[phone]) {
+        state.users[phone] = { password: pass, balance: 0 };
+        showToast('Akaunti mpya imeundwa!');
+      } else if (state.users[phone].password && state.users[phone].password !== pass) {
+        showToast('Nenosiri si sahihi!');
+        return;
+      } else {
+        showToast('Umeingia kikamilifu!');
+      }
+      state.currentUser = phone;
+      saveState();
+      updateUI();
+      closeModal('authModal');
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      saveState();
+      updateUI();
+      closeModal('authModal');
+      showToast('Umetoka kwenye akaunti.');
+    }
+
+    let stkTimerInterval = null;
+    let stkSecondsLeft = 60;
+
+    function startStkPromptOnly() {
+      if (!state.currentUser) {
+        closeModal('depositModal');
+        openAuthModal();
+        showToast('Tafadhali ingia kwenye akaunti kwanza.');
+        return;
+      }
+      const phone = document.getElementById('depPhone').value.trim() || state.currentUser;
+      const amount = parseFloat(document.getElementById('depAmount').value);
+      const description = document.getElementById('depDescription').value.trim() || state.optimaDesc || 'SIMBABET Deposit';
+
+      if (!phone || isNaN(amount) || amount < 10) {
+        showToast('Weka namba sahihi na kiasi cha kuanzia 10.');
+        return;
+      }
+
+      const reference = `${state.optimaRefPrefix || 'SIMBA'}_${Date.now().toString().slice(-6)}`;
+      const optimaPayload = {
+        payment_account_id: state.optimaAccountId || null,
+        phone,
+        amount,
+        currency: state.currency,
+        reference,
+        description
+      };
+
+      state.deposits.unshift({
+        phone: optimaPayload.phone,
+        amount: optimaPayload.amount,
+        ref: optimaPayload.reference,
+        method: `OptimaPay (${optimaPayload.currency})`,
+        time: new Date().toLocaleTimeString()
+      });
+      saveState();
+      renderAdminDeposits();
+
+      closeModal('depositModal');
+      document.getElementById('stkCustomerDetail').innerHTML =
+        `Namba: <strong>${optimaPayload.phone}</strong> • Kiasi: <strong>${optimaPayload.currency} ${Number(optimaPayload.amount).toFixed(2)}</strong><br/>Ref: <strong>${optimaPayload.reference}</strong> • Weka <strong>PIN</strong> yako kwenye simu.`;
+      document.getElementById('stkSubStatus').textContent = 'Inasubiri PIN yako kwenye simu...';
+
+      openModal('stkModal');
+      startStkCountdown();
+    }
+
+    function startStkCountdown() {
+      clearInterval(stkTimerInterval);
+      stkSecondsLeft = 60;
+      const ring = document.getElementById('stkRingProgress');
+      const text = document.getElementById('stkSecondsText');
+      const circumference = 326.72;
+
+      ring.style.strokeDashoffset = 0;
+      text.textContent = stkSecondsLeft;
+
+      stkTimerInterval = setInterval(() => {
+        stkSecondsLeft--;
+        if (stkSecondsLeft < 0) {
+          clearInterval(stkTimerInterval);
+          text.textContent = '0';
+          document.getElementById('stkSubStatus').textContent = 'Muda wa sekunde 60 umekwisha. Angalia simu yako.';
+          return;
+        }
+        text.textContent = stkSecondsLeft;
+        const offset = circumference - (stkSecondsLeft / 60) * circumference;
+        ring.style.strokeDashoffset = offset;
+      }, 1000);
+    }
+
+    function cancelStkModal() {
+      clearInterval(stkTimerInterval);
+      closeModal('stkModal');
+    }
+
+    function submitWithdraw() {
+      if (!state.currentUser) {
+        closeModal('withdrawModal');
+        openAuthModal();
+        return;
+      }
+      const amt = parseFloat(document.getElementById('withAmount').value);
+      if (isNaN(amt) || amt <= 0 || amt > getBalance()) {
+        showToast('Salio halitoshi au kiasi si sahihi.');
+        return;
+      }
+      setBalance(getBalance() - amt);
+      closeModal('withdrawModal');
+      showToast(`Ombi la kutoa ${state.currency} ${amt.toFixed(2)} limepokelewa.`);
+    }
+
+    let gamePhase = 'WAITING';
+    let currentMultiplier = 1.00;
+    let targetCrash = 2.45;
+    let waitCountdown = 5.0;
+    let flightStartTime = 0;
+
+    const bets = {
+      1: { queued: false, active: false, amount: 50, cashedOut: false },
+      2: { queued: false, active: false, amount: 100, cashedOut: false }
+    };
+
+    function adjustBet(slot, delta) {
+      const inp = document.getElementById(`betInput${slot}`);
+      inp.value = Math.max(10, (parseFloat(inp.value) || 10) + delta);
+      updateBetButtonsUI();
+    }
+
+    function setBet(slot, val) {
+      document.getElementById(`betInput${slot}`).value = val;
+      updateBetButtonsUI();
+    }
+
+    document.getElementById('betInput1').addEventListener('input', updateBetButtonsUI);
+    document.getElementById('betInput2').addEventListener('input', updateBetButtonsUI);
+
+    function handleBetAction(slot) {
+      if (!state.currentUser) {
+        openAuthModal();
+        showToast('Ingia kwenye akaunti kucheza.');
+        return;
+      }
+      const b = bets[slot];
+      const inputAmt = Math.max(10, parseFloat(document.getElementById(`betInput${slot}`).value) || 10);
+
+      if (gamePhase === 'FLYING' && b.active && !b.cashedOut) {
+        b.cashedOut = true;
+        b.active = false;
+        const winAmt = b.amount * currentMultiplier;
+        setBalance(getBalance() + winAmt);
+        showToast(`Umechomoa ${state.currency} ${winAmt.toFixed(2)} (${currentMultiplier.toFixed(2)}x)!`);
+        updateBetButtonsUI();
+        return;
+      }
+
+      if (b.queued) {
+        b.queued = false;
+        setBalance(getBalance() + b.amount);
+        showToast('Dau limeghairiwa.');
+        updateBetButtonsUI();
+        return;
+      }
+
+      if (getBalance() < inputAmt) {
+        showToast('Salio halitoshi! Weka pesa kwanza.');
+        openModal('depositModal');
+        return;
+      }
+
+      setBalance(getBalance() - inputAmt);
+      b.amount = inputAmt;
+      b.queued = true;
+      b.cashedOut = false;
+      updateBetButtonsUI();
+    }
+
+    function updateBetButtonsUI() {
+      [1, 2].forEach(slot => {
+        const btn = document.getElementById(`betBtn${slot}`);
+        const sub = document.getElementById(`betBtnSub${slot}`);
+        const inputAmt = Math.max(10, parseFloat(document.getElementById(`betInput${slot}`).value) || 10);
+        const b = bets[slot];
+
+        if (gamePhase === 'FLYING' && b.active && !b.cashedOut) {
+          btn.className = 'action-btn cashout';
+          btn.firstChild.textContent = 'CHOMOA';
+          sub.textContent = `${(b.amount * currentMultiplier).toFixed(2)} ${state.currency}`;
+        } else if (b.queued) {
+          btn.className = 'action-btn cancel';
+          btn.firstChild.textContent = 'GHAIRI';
+          sub.textContent = 'Inasubiri mzunguko';
+        } else {
+          btn.className = 'action-btn';
+          btn.firstChild.textContent = 'WEKA DAU';
+          sub.textContent = `${inputAmt.toFixed(2)} ${state.currency}`;
+        }
+      });
+    }
+
+    function prepareRoundMultiplier() {
+      if (Array.isArray(state.plannedMultipliers) && state.plannedMultipliers.length > 0) {
+        lockedRoundMultiplier = Math.max(1.00, Number(state.plannedMultipliers[0]));
+      } else if (!lockedRoundMultiplier || lockedRoundMultiplier < 1.00) {
+        const r = Math.random();
+        lockedRoundMultiplier = r < 0.08 ? 1.00 : Math.max(1.05, Number((0.96 / (1 - r)).toFixed(2)));
+      }
+      syncLiveFlightPredictor();
+      return lockedRoundMultiplier;
+    }
+
+    function consumeRoundMultiplier() {
+      if (Array.isArray(state.plannedMultipliers) && state.plannedMultipliers.length > 0) {
+        const chosen = Math.max(1.00, Number(state.plannedMultipliers.shift()));
+        lockedRoundMultiplier = chosen;
+        saveState();
+        syncLiveFlightPredictor();
+        return chosen;
+      }
+      const chosen = prepareRoundMultiplier();
+      const r = Math.random();
+      lockedRoundMultiplier = r < 0.08 ? 1.00 : Math.max(1.05, Number((0.96 / (1 - r)).toFixed(2)));
+      return chosen;
+    }
+
+    function startWaitingPhase() {
+      gamePhase = 'WAITING';
+      currentMultiplier = 1.00;
+      waitCountdown = 5.0;
+      prepareRoundMultiplier();
+
+      const multEl = document.getElementById('multiplierDisplay');
+      multEl.classList.remove('flew-away');
+      multEl.textContent = '1.00x';
+      document.getElementById('statusLabel').textContent = 'INATAYARISHA MZUNGUKO...';
+      document.getElementById('waitBarWrap').style.display = 'block';
+      updateBetButtonsUI();
+    }
+
+    function startFlyingPhase() {
+      gamePhase = 'FLYING';
+      targetCrash = consumeRoundMultiplier();
+      flightStartTime = performance.now();
+      document.getElementById('waitBarWrap').style.display = 'none';
+      document.getElementById('statusLabel').textContent = 'INAPAA...';
+
+      [1, 2].forEach(slot => {
+        if (bets[slot].queued) {
+          bets[slot].queued = false;
+          bets[slot].active = true;
+          bets[slot].cashedOut = false;
+        }
+      });
+      updateBetButtonsUI();
+    }
+
+    function triggerCrash() {
+      gamePhase = 'CRASHED';
+      const multEl = document.getElementById('multiplierDisplay');
+      multEl.classList.add('flew-away');
+      multEl.textContent = `${targetCrash.toFixed(2)}x`;
+      document.getElementById('statusLabel').textContent = 'NDEGE IMEONDOKA!';
+
+      [1, 2].forEach(slot => {
+        bets[slot].active = false;
+        bets[slot].cashedOut = false;
+      });
+
+      state.history.unshift(targetCrash);
+      if (state.history.length > 25) state.history.pop();
+      saveState();
+      updateUI();
+
+      setTimeout(startWaitingPhase, 2600);
+    }
+
+    const canvas = document.getElementById('aviatorCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = canvas.clientWidth * window.devicePixelRatio;
+      canvas.height = canvas.clientHeight * window.devicePixelRatio;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let lastFrameTime = performance.now();
+
+    function gameLoop(now) {
+      const dt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      if (gamePhase =
